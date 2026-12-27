@@ -1,0 +1,1879 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nego Lab · Ferrum × Nordica</title>
+<meta name="description" content="Simulation de négociation : entraînement contre un bot, puis duel entre étudiants avec le bot comme partenaire.">
+<style>:root{
+  --navy:#10204a;--navy2:#1b2f66;--blue:#1f4fd1;--orange:#f26a1b;
+  --ink:#0d1530;--paper:#fff;--soft:#eef2fb;--soft2:#f6f8fd;
+  --green:#12a150;--red:#d93838;--grey:#5b6478;--line:#dfe4f0;
+  --bg:#050b1c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+button{font-family:inherit}
+a{color:var(--blue)}
+
+/* ---------- shell ---------- */
+#app{max-width:1180px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header.top{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:14px;
+  border-bottom:3px solid var(--orange);position:sticky;top:0;z-index:20}
+header.top .mark{font-weight:900;letter-spacing:.14em;font-size:13px;border:2px solid #fff;border-radius:6px;padding:3px 8px}
+header.top .ttl{font-weight:800;font-size:17px;line-height:1.15}
+header.top .ttl small{display:block;font-weight:500;font-size:11.5px;color:#c9d2f0;letter-spacing:.02em}
+header.top .spacer{flex:1}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;
+  padding:6px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8f9ab5}
+.dot.on{background:#39d98a;box-shadow:0 0 0 3px rgba(57,217,138,.18)}
+.dot.off{background:#ff6b6b}
+.dot.wait{background:#ffb020}
+
+main{flex:1;background:var(--soft2);border-radius:18px 18px 0 0;padding:22px;margin-top:0}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- typo ---------- */
+.kick{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--orange);text-transform:uppercase;margin:0 0 8px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.03;font-weight:900;margin:0 0 12px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--orange)}
+h2{font-size:22px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:800;margin:0 0 6px}
+p{margin:0 0 12px;line-height:1.55;font-size:15px}
+.lead{font-size:17px;color:var(--grey);max-width:62ch}
+.muted{color:var(--grey);font-size:13.5px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:34px 32px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,106,27,.35),transparent 65%)}
+.hero h1{color:#fff}
+.hero p{color:#c9d2f0;max-width:58ch}
+.hero .badge{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:12.5px;
+  letter-spacing:.06em;padding:7px 12px;border-radius:8px;margin-top:6px}
+
+/* ---------- cards / grid ---------- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card.tight{padding:14px 16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:12px;padding:14px 20px;font-size:15.5px;font-weight:800;cursor:pointer;
+  background:var(--navy);color:#fff;transition:transform .06s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.orange{background:var(--orange)}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn.small{padding:9px 14px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%}
+.choice{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:820px){.choice{grid-template-columns:1fr}}
+.choice button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px;cursor:pointer}
+.choice button:hover{border-color:var(--orange)}
+.choice b{display:block;font-size:17px;margin-bottom:4px}
+.choice span{color:var(--grey);font-size:13.5px;line-height:1.45}
+
+/* ---------- inputs ---------- */
+label.f{display:block;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--grey);margin-bottom:6px;text-transform:uppercase}
+input[type=text],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:11px 12px;
+  font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input[type=text]:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue)}
+
+/* ---------- score sheet ---------- */
+.sheet{width:100%;border-collapse:collapse;font-size:14px}
+.sheet th,.sheet td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.sheet th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.sheet td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.sheet tr.hl td{background:#fff7f1}
+.seuil{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;
+  padding:12px 14px;margin-top:12px;font-size:14px}
+.seuil b{font-size:20px}
+
+/* ---------- chat ---------- */
+.chatwrap{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+@media(max-width:900px){.chatwrap{grid-template-columns:1fr}}
+.chat{background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:min(72vh,680px)}
+.chat header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;
+  font-weight:800;font-size:13px}
+.chat header .who b{display:block;font-size:14.5px}
+.chat header .who span{font-size:12px;color:var(--grey)}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--soft2)}
+.msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:14.8px;line-height:1.5;white-space:pre-wrap}
+.msg.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg .who{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.msg.sys{align-self:center;background:#fff3e6;border:1px dashed #f0b183;color:#8a4b13;font-size:13px;max-width:92%;text-align:center}
+.offer{margin-top:8px;background:var(--soft2);border-left:4px solid var(--orange);border-radius:8px;padding:8px 10px;
+  display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--navy)}
+.offer i{font-style:normal;display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--grey);text-transform:uppercase}
+.typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--grey);font-size:13.5px}
+
+.composer{border-top:1px solid var(--line);padding:12px;background:#fff;border-radius:0 0 16px 16px}
+.offrow{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;margin-bottom:8px;align-items:end}
+@media(max-width:600px){.offrow{grid-template-columns:1fr 1fr}}
+.offrow select{padding:8px 10px;font-size:13.5px;border-width:1.5px}
+.offrow label.f{margin-bottom:3px;font-size:10.5px}
+.togg{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--grey);white-space:nowrap}
+.sendrow{display:flex;gap:8px}
+.sendrow textarea{resize:none;height:52px;padding:10px 12px;font-size:15px}
+
+/* ---------- side panel ---------- */
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel h3{display:flex;justify-content:space-between;align-items:baseline}
+.battery{height:12px;border:2px solid var(--navy);border-radius:4px;padding:1.5px;position:relative;margin:10px 0 4px}
+.battery:after{content:"";position:absolute;right:-6px;top:3px;width:3px;height:6px;background:var(--navy);border-radius:0 2px 2px 0}
+.battery .fill{height:100%;background:linear-gradient(90deg,var(--orange),#ff9a4d);border-radius:2px;transition:width .4s ease}
+.scorebig{font-size:40px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.scorebig small{font-size:14px;font-weight:700;color:var(--grey);letter-spacing:0}
+.tag{display:inline-block;background:var(--soft);color:var(--navy);font-size:11.5px;font-weight:800;
+  padding:4px 9px;border-radius:999px;letter-spacing:.03em}
+.tag.ok{background:#e7f7ee;color:#0c7a3d}
+.tag.warn{background:#fff3e6;color:#a3510d}
+.tag.bad{background:#fde8e8;color:#a51b1b}
+
+/* ---------- debrief ---------- */
+.stat{background:var(--soft);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:32px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.stat span{font-size:12.5px;color:var(--grey);font-weight:700;letter-spacing:.03em}
+.bar{height:14px;background:#e6ebf7;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#5fd39a);border-radius:999px}
+.fb{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.fb:last-child{border-bottom:0}
+.fb .n{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:800;
+  display:grid;place-items:center;flex:0 0 22px}
+table.res{width:100%;border-collapse:collapse;font-size:13.5px}
+table.res th,table.res td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.res th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+
+/* ---------- misc ---------- */
+.hr{height:1px;background:var(--line);margin:18px 0}
+.note{background:#fff3e6;border:1px solid #f3cba8;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#7a3d0c}
+.note.blue{background:#eef2fb;border-color:#c9d6f5;color:#1b2f66}
+footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;
+  padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--grey);font-weight:700}
+.kv dd{margin:0;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <span class="mark">NEGO</span>
+    <div class="ttl">Ferrum × Nordica<small id="hdr-sub">Simulation de négociation</small></div>
+    <div class="spacer"></div>
+    <span class="pill" id="hdr-status"><span class="dot" id="hdr-dot"></span><span id="hdr-statustext">hors ligne</span></span>
+    <button class="btn small ghost" id="btn-home" style="display:none">Accueil</button>
+  </header>
+
+  <main>
+    <!-- ================= ACCUEIL ================= -->
+    <section class="view on" id="v-home">
+      <div class="hero">
+        <p class="kick">ESCE · CMDE · séance du 4 janvier</p>
+        <h1>La salle de <em>négociation</em></h1>
+        <p>Un contrat, trois sujets sur la table, un seuil à ne pas franchir. D'abord seul face au bot pour découvrir l'autre camp, puis en duel contre un camarade, avec le même bot à vos côtés comme partenaire.</p>
+        <span class="badge">12 échanges maximum · une seule séance</span>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h2>1. Entraînement</h2>
+          <p class="muted">Vous négociez seul face à Nadia Berthier, directrice commerciale de Ferrum. Elle a ses priorités, son seuil, et elle ne les affiche pas.</p>
+          <button class="btn wide" id="go-train">S'entraîner contre le bot</button>
+        </div>
+        <div class="card">
+          <h2>2. Duel</h2>
+          <p class="muted">Deux étudiants, un code de salle, le bot en soutien de chaque côté. Le même moteur, mais l'adversaire est humain.</p>
+          <button class="btn wide orange" id="go-room">Entrer dans un duel</button>
+        </div>
+      </div>
+
+      <div class="card tight" style="margin-top:16px">
+        <div class="row">
+          <div style="flex:1;min-width:220px">
+            <label class="f" for="inp-name">Ton prénom (visible par ton camarade en duel)</label>
+            <input type="text" id="inp-name" placeholder="Ex. Amina" maxlength="24" autocomplete="given-name">
+          </div>
+          <div style="flex:0 0 auto;align-self:flex-end">
+            <button class="btn ghost small" id="go-teacher">Mode enseignant</button>
+          </div>
+        </div>
+      </div>
+      <footer class="f">Ferrum × Nordica · exercice pédagogique, entreprise et personnes fictives. Aucune donnée nominative n'est demandée : prénom seulement.</footer>
+    </section>
+
+    <!-- ================= BRIEF ================= -->
+    <section class="view" id="v-brief">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <p class="kick" id="brief-kick">Brief</p>
+          <h1 id="brief-title">Le contrat 2027</h1>
+        </div>
+        <span class="tag" id="brief-mode">Entraînement</span>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div id="brief-text"></div>
+          <div class="note blue" id="brief-seuil"></div>
+        </div>
+        <div class="card">
+          <h2>Ta grille de points</h2>
+          <p class="muted" style="margin-top:-4px">Ce que chaque option te rapporte. L'autre camp a sa propre grille, et elle n'est pas la même.</p>
+          <div id="brief-sheet"></div>
+          <div class="seuil"><span>Ton seuil : en dessous, tu ne signes pas</span><b id="brief-threshold">55</b></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn orange" id="brief-start">Commencer</button>
+        <button class="btn ghost" id="brief-back">Retour</button>
+        <span class="muted">Ton rôle : <b id="brief-role">Acheteur·se — Nordica Maison</b></span>
+      </div>
+    </section>
+
+    <!-- ================= ROUND 1 ================= -->
+    <section class="view" id="v-round1">
+      <div class="chatwrap">
+        <div class="chat">
+          <header>
+            <div class="avatar" id="r1-avatar">NB</div>
+            <div class="who"><b id="r1-who">Nadia Berthier</b><span>Directrice commerciale · Ferrum</span></div>
+            <div class="spacer" style="flex:1"></div>
+            <span class="tag" id="r1-round">échange 0 / 12</span>
+          </header>
+          <div class="msgs" id="r1-msgs"></div>
+          <div class="composer">
+            <div class="offrow">
+              <div><label class="f">Prix</label><select id="r1-prix"></select></div>
+              <div><label class="f">Paiement</label><select id="r1-paiement"></select></div>
+              <div><label class="f">Livraison</label><select id="r1-livraison"></select></div>
+              <label class="togg"><input type="checkbox" id="r1-join" checked> joindre l'offre</label>
+            </div>
+            <div class="sendrow">
+              <textarea id="r1-input" placeholder="Écris ton message à Nadia…"></textarea>
+              <button class="btn" id="r1-send">Envoyer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>Ma fiche <span class="tag" id="r1-scoretag">0 pt</span></h3>
+            <div class="battery"><div class="fill" id="r1-batt" style="width:0%"></div></div>
+            <p class="muted" style="font-size:12px;margin:6px 0 0">La jauge montre où tu en es par rapport à ton seuil.</p>
+            <div class="hr"></div>
+            <div id="r1-sheet"></div>
+          </div>
+          <div class="panel">
+            <h3>Ton offre actuelle</h3>
+            <div class="offer" id="r1-myoffer" style="margin-top:4px"></div>
+            <button class="btn ghost small wide" id="r1-apply" style="margin-top:10px">Utiliser les menus comme offre</button>
+            <div class="hr"></div>
+            <button class="btn ghost small wide" id="r1-quit">Rompre la négociation</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DEBRIEF 1 ================= -->
+    <section class="view" id="v-debrief1">
+      <p class="kick">Débrief</p>
+      <h1 id="d1-title">Accord</h1>
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="stat"><span>TON SCORE</span><b id="d1-me">0</b></div>
+        <div class="stat"><span>SCORE DE FERRUM</span><b id="d1-them">0</b></div>
+        <div class="stat"><span>VALEUR CRÉÉE</span><b id="d1-eff">0 %</b></div>
+      </div>
+      <div class="card">
+        <h2>Ce qui a été signé</h2>
+        <div class="offer" id="d1-pkg"></div>
+        <div class="bar"><i id="d1-bar" style="width:0%"></i></div>
+        <p class="muted" id="d1-efftext"></p>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h2>Ta négociation, relue</h2>
+          <div id="d1-feedback"></div>
+        </div>
+        <div class="card">
+          <h2>Et maintenant</h2>
+          <p class="muted">Le duel reprend le même contrat, mais l'autre camp est un camarade. Le bot passe de l'autre côté de la table : il devient ton partenaire et te souffle les coups.</p>
+          <div class="stack">
+            <button class="btn orange wide" id="d1-duel">Passer au duel</button>
+            <button class="btn ghost wide" id="d1-again">Refaire contre le bot</button>
+            <button class="btn ghost wide" id="d1-dl">Télécharger la transcription</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROOM SETUP ================= -->
+    <section class="view" id="v-roomsetup">
+      <p class="kick">Duel</p>
+      <h1>Entrer dans une salle</h1>
+      <p class="lead">Ton camarade et toi tapez le même code, avec des rôles différents. Le code est donné par l'enseignant.</p>
+      <div class="grid g2">
+        <div class="card">
+          <label class="f" for="inp-room">Code de salle</label>
+          <input type="text" id="inp-room" placeholder="Ex. A1" maxlength="10" style="text-transform:uppercase">
+          <div style="height:14px"></div>
+          <label class="f">Ton rôle</label>
+          <select id="inp-side">
+            <option value="buyer">Acheteur·se — Nordica Maison</option>
+            <option value="seller">Vendeur·se — Ferrum</option>
+          </select>
+          <div style="height:14px"></div>
+          <label class="f" for="inp-class2">Code de classe (donné par l'enseignant)</label>
+          <input type="text" id="inp-class2" value="esce-cmde-2027">
+          <div style="height:16px"></div>
+          <button class="btn orange wide" id="room-enter">Entrer dans la salle</button>
+          <p class="muted" id="room-err" style="color:var(--red);margin-top:10px"></p>
+        </div>
+        <div class="card">
+          <h2>Comment ça marche</h2>
+          <p class="muted">1. Vous entrez le même code. L'un prend l'acheteur, l'autre le vendeur.</p>
+          <p class="muted">2. Vous négociez par écrit. Chaque offre peut être envoyée comme une carte, pour éviter les malentendus sur les chiffres.</p>
+          <p class="muted">3. Le bot lit les échanges et te souffle la suite : ce que tu peux lâcher, ce que tu dois demander.</p>
+          <p class="muted">4. Quand vous êtes d'accord, vous validez tous les deux le même paquet : les deux scores tombent.</p>
+          <div class="note">En cas de problème de connexion, chaque côté peut continuer contre le bot en mode secours : les consignes restent les mêmes.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" id="room-back">Retour</button></div>
+    </section>
+
+    <!-- ================= ROOM ================= -->
+    <section class="view" id="v-room">
+      <div class="chatwrap">
+        <div class="chat">
+          <header>
+            <div class="avatar" id="rm-avatar">?</div>
+            <div class="who"><b id="rm-who">En attente…</b><span id="rm-sub">salle —</span></div>
+            <div class="spacer" style="flex:1"></div>
+            <span class="tag" id="rm-side">acheteur</span>
+          </header>
+          <div class="msgs" id="rm-msgs"></div>
+          <div class="composer">
+            <div class="offrow">
+              <div><label class="f">Prix</label><select id="rm-prix"></select></div>
+              <div><label class="f">Paiement</label><select id="rm-paiement"></select></div>
+              <div><label class="f">Livraison</label><select id="rm-livraison"></select></div>
+              <label class="togg"><input type="checkbox" id="rm-join" checked> joindre l'offre</label>
+            </div>
+            <div class="sendrow">
+              <textarea id="rm-input" placeholder="Écris à ton camarade…"></textarea>
+              <button class="btn" id="rm-send">Envoyer</button>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="panel" id="rm-coach">
+            <h3>Ton partenaire <span class="tag" id="rm-coach-tag">conseil</span></h3>
+            <p id="rm-coach-title" style="font-weight:800;margin:6px 0 4px"></p>
+            <p id="rm-coach-text" class="muted" style="font-size:13.5px"></p>
+            <div class="offer" id="rm-coach-offer" style="display:none"></div>
+            <p id="rm-coach-phrase" style="font-size:13.5px;background:var(--soft);border-radius:10px;padding:10px;margin-top:8px"></p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn small ghost" id="rm-coach-use">Utiliser cette offre</button>
+              <button class="btn small ghost" id="rm-coach-refresh">Rafraîchir</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Ma fiche <span class="tag" id="rm-scoretag">0 pt</span></h3>
+            <div class="battery"><div class="fill" id="rm-batt" style="width:0%"></div></div>
+            <div class="hr"></div>
+            <div id="rm-sheet"></div>
+          </div>
+          <div class="panel">
+            <h3>Accord</h3>
+            <p class="muted" style="font-size:13px">Quand un paquet vous convient, validez-le. Les deux côtés doivent valider le même.</p>
+            <div class="offer" id="rm-acc" style="margin-top:4px"></div>
+            <button class="btn small wide" id="rm-accept" style="margin-top:10px">Valider ce paquet</button>
+            <button class="btn small ghost wide" id="rm-leave" style="margin-top:8px">Quitter la salle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DEBRIEF 2 ================= -->
+    <section class="view" id="v-debrief2">
+      <p class="kick">Débrief du duel</p>
+      <h1 id="d2-title">Accord signé</h1>
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="stat"><span>TON SCORE</span><b id="d2-me">0</b></div>
+        <div class="stat"><span>SCORE DE L'AUTRE CAMP</span><b id="d2-them">0</b></div>
+        <div class="stat"><span>VALEUR CRÉÉE</span><b id="d2-eff">0 %</b></div>
+      </div>
+      <div class="card">
+        <h2>Le paquet signé</h2>
+        <div class="offer" id="d2-pkg"></div>
+        <div class="bar"><i id="d2-bar" style="width:0%"></i></div>
+        <p class="muted" id="d2-efftext"></p>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h2>Ce que ça dit de la négociation</h2>
+          <div id="d2-lessons"></div>
+        </div>
+        <div class="card">
+          <h2>Repartir</h2>
+          <div class="stack">
+            <button class="btn orange wide" id="d2-again">Nouvelle salle</button>
+            <button class="btn ghost wide" id="d2-dl">Télécharger la transcription</button>
+            <button class="btn ghost wide" id="d2-home">Accueil</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEACHER ================= -->
+    <section class="view" id="v-teacher">
+      <p class="kick">Enseignant</p>
+      <h1>Tableau de la séance</h1>
+      <div class="card">
+        <div class="row">
+          <div style="flex:1;min-width:200px">
+            <label class="f" for="inp-class">Code de classe (le même pour tous)</label>
+            <input type="text" id="inp-class" value="esce-cmde-2027">
+          </div>
+          <div style="flex:0 0 auto;align-self:flex-end">
+            <button class="btn" id="t-start">Ouvrir le tableau</button>
+          </div>
+          <div style="flex:0 0 auto;align-self:flex-end">
+            <button class="btn ghost" id="t-test">Tester la connexion</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div id="t-body">
+          <p class="muted">Ouvre le tableau pour voir les duels se terminer en direct, avec les deux scores et la valeur créée.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Organisation suggérée (2 h)</h2>
+        <div class="grid g2">
+          <div>
+            <p><b>0–10 min.</b> Le cadre : trois sujets, un seuil, une grille par camp. Personne ne montre sa grille.</p>
+            <p><b>10–35 min.</b> Entraînement contre le bot, chacun sur son appareil. Objectif : découvrir les priorités de Ferrum et franchir son propre seuil.</p>
+            <p><b>35–50 min.</b> Débrief à main levée : qui a signé, à quel prix, qui a dépassé 55 points. Les écarts entre élèves viennent du troc, pas de la chance.</p>
+          </div>
+          <div>
+            <p><b>50–55 min.</b> Formation des paires et distribution des codes (A1, A2, …).</p>
+            <p><b>55–100 min.</b> Duel. Le bot est partenaire : il ne parle pas à l'autre camp, il souffle à celui qu'il accompagne.</p>
+            <p><b>100–120 min.</b> Débrief collectif sur le tableau : les duels où la valeur créée est la plus haute ne sont pas ceux où l'un a écrasé l'autre.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>/* Scenario data — Ferrum x Nordica, contrat 2027.
+   Toute la langue et tous les chiffres vivent ici pour pouvoir passer en anglais
+   en remplacant ce seul fichier. */
+(function (root) {
+  const SCENARIO = {
+    id: 'ferrum',
+    titre: 'Ferrum × Nordica',
+    sousTitre: 'Renouvellement du contrat 2027 · structures métalliques',
+    monRole: 'Acheteur·se — Nordica Maison',
+    autreRole: 'Nadia Berthier — Directrice commerciale, Ferrum',
+    autreNom: 'Nadia Berthier',
+    monNom: 'Nordica Maison',
+
+    brief: [
+      "Nordica Maison, 40 magasins de mobilier design, renouvelle son contrat annuel avec Ferrum, qui fournit les structures métalliques de la collection Atelier. 12 000 unités pour 2027.",
+      "Ferrum ouvre la discussion avec une hausse : 50 € l'unité (contre 46 € en 2026), un paiement à 30 jours et des livraisons à 8 semaines. L'acier a pris 11 % et Ferrum veut répercuter.",
+      "Trois sujets sont sur la table : le prix unitaire, le délai de paiement et le délai de livraison. Vous n'avez pas d'autre fournisseur qualifié avant juin : votre solution de repli coûte 45 € mais impose 60 jours de paiement et 6 semaines de délai, avec une remise en route à votre charge."
+    ],
+
+    seuilTexte: "En dessous de 55 points sur votre grille, votre direction refuse de signer : vous préférez aller voir ailleurs.",
+
+    issues: [
+      {
+        id: 'prix',
+        label: 'Prix unitaire',
+        court: 'Prix',
+        aide: 'Prix par structure, pour 12 000 unités.',
+        options: [
+          { v: 42, label: '42 €', buyer: 60, seller: 0 },
+          { v: 44, label: '44 €', buyer: 45, seller: 10 },
+          { v: 46, label: '46 €', buyer: 30, seller: 22 },
+          { v: 48, label: '48 €', buyer: 15, seller: 35 },
+          { v: 50, label: '50 €', buyer: 0, seller: 50 }
+        ]
+      },
+      {
+        id: 'paiement',
+        label: 'Délai de paiement',
+        court: 'Paiement',
+        aide: 'Nombre de jours avant règlement des factures.',
+        options: [
+          { v: 90, label: '90 jours', buyer: 10, seller: 0 },
+          { v: 60, label: '60 jours', buyer: 8, seller: 12 },
+          { v: 45, label: '45 jours', buyer: 5, seller: 22 },
+          { v: 30, label: '30 jours', buyer: 0, seller: 30 }
+        ]
+      },
+      {
+        id: 'livraison',
+        label: 'Délai de livraison',
+        court: 'Livraison',
+        aide: 'Délai entre la commande et la réception.',
+        options: [
+          { v: 3, label: '3 semaines', buyer: 30, seller: 0 },
+          { v: 4, label: '4 semaines', buyer: 22, seller: 5 },
+          { v: 6, label: '6 semaines', buyer: 10, seller: 12 },
+          { v: 8, label: '8 semaines', buyer: 0, seller: 20 }
+        ]
+      }
+    ],
+
+    seuils: { buyer: 55, seller: 35 },
+
+    // Solution de repli de chaque camp (BATNA), en points sur sa propre grille
+    batna: { buyer: 48, seller: 35 },
+
+    // Contrat 2026, point de depart implicite des deux cotes
+    statuQuo: { prix: 46, paiement: 30, livraison: 8 },
+
+    maxEchanges: 12,
+
+    // ---- banque de reponses du bot (round 1) -------------------------------
+    bot: {
+      nom: 'Nadia Berthier',
+      ouverture: "Bonjour, merci d'être disponible. Je vais être directe : l'acier a pris 11 % cette année et l'énergie 18 %. Notre proposition, c'est 50 € l'unité, paiement à 30 jours, livraison à 8 semaines. C'est ce qui nous permet de tenir la qualité que vous connaissez.",
+      seuilAccept: [80, 74, 68, 62, 56, 50, 45, 40, 38, 36, 36, 36],
+      echelle: [
+        { prix: 50, paiement: 30, livraison: 8 },
+        { prix: 48, paiement: 30, livraison: 8 },
+        { prix: 48, paiement: 45, livraison: 8 },
+        { prix: 46, paiement: 45, livraison: 8 },
+        { prix: 46, paiement: 45, livraison: 6 },
+        { prix: 44, paiement: 45, livraison: 6 },
+        { prix: 44, paiement: 45, livraison: 4 }
+      ],
+      questions: {
+        hausse: "L'acier a pris 11 % et l'énergie 18 %. Sur 12 000 unités, si j'absorbe tout, je travaille à perte. Je peux en absorber une partie, pas la totalité.",
+        marge: "Je ne commente pas mes marges. Ce que je peux vous dire, c'est qu'à 42 € je n'ai pas de quoi payer l'atelier.",
+        volume: "12 000 unités, c'est un beau volume et il est déjà dans mon prix. Pour aller plus loin, il faudrait un engagement pluriannuel.",
+        concurrent: "Vous pouvez aller voir ailleurs, c'est votre droit. Revenir chez un nouveau fournisseur en pleine saison, avec les contrôles qualité à refaire, ça a un coût pour vous aussi.",
+        livraison: "Aujourd'hui nous livrons en 8 semaines. En dessous de 6, il faut bloquer de la capacité à l'avance, et cette capacité, je la paie.",
+        paiement: "30 jours, c'est ce que j'ai avec tous mes clients. À 90 jours, c'est moi qui finance votre stock.",
+        qualite: "Nos structures sont certifiées et aucune n'a été retournée cette année. C'est aussi ça que vous achetez.",
+        duree: "Je peux m'engager sur 12 mois. Au-delà, je ne sais pas ce que fera l'acier.",
+        autreClient: "J'ai d'autres clients, oui. Mais aucun ne me demande 42 € et 90 jours en même temps.",
+        defaut: "Bonne question. Ce que je peux vous dire, c'est que tout est négociable si l'ensemble tient debout."
+      },
+      relances: [
+        "Alors, où est-ce que vous voulez aller ?",
+        "Qu'est-ce qui compte le plus pour vous : le prix, la trésorerie ou les délais ?",
+        "Dites-moi ce que vous avez en tête, on avance plus vite.",
+        "Je vous écoute, mais il faut que ce soit crédible pour mon atelier."
+      ]
+    },
+
+    // ---- phrases de feedback --------------------------------------------
+    feedback: {
+      conditionnel: "Conditionnel de troc (« si… alors… ») : c'est le réflexe qui fait bouger une négociation.",
+      question: "Tu as posé des questions : tu as cherché à comprendre l'autre camp, pas seulement à pousser ton prix.",
+      aucuneQuestion: "Tu n'as posé aucune question. Une négociation sans question, c'est un rapport de force, pas une négociation.",
+      concessionGratuite: "Tu as cédé au moins une fois sans rien demander en retour (concession unilatérale).",
+      ancrage: "Tu as ouvert la discussion : l'ancre de départ influence tout le reste.",
+      matiere: "Tu as parlé de la matière, du volume, du coût : tu as traité l'objectif, pas seulement le chiffre."
+    }
+  };
+
+  root.NEGO_SCENARIO = SCENARIO;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Moteur de négociation — logique pure, testable dans node.
+   Aucune dépendance au DOM. */
+(function (root) {
+  'use strict';
+
+  function sc() { return root.NEGO_SCENARIO; }
+
+  function issueMap(scn) {
+    const m = {};
+    scn.issues.forEach(function (i) { m[i.id] = i; });
+    return m;
+  }
+
+  function optionPoints(issue, side, v) {
+    const o = issue.options.find(function (o) { return Number(o.v) === Number(v); });
+    return o ? Number(o[side]) : 0;
+  }
+
+  function points(scn, side, pkg) {
+    let total = 0;
+    const parts = {};
+    scn.issues.forEach(function (is) {
+      const p = optionPoints(is, side, pkg[is.id]);
+      parts[is.id] = p;
+      total += p;
+    });
+    return { total: total, parts: parts };
+  }
+
+  function maxFor(scn, side) {
+    let t = 0;
+    scn.issues.forEach(function (is) {
+      t += Math.max.apply(null, is.options.map(function (o) { return Number(o[side]); }));
+    });
+    return t;
+  }
+
+  function jointMax(scn) {
+    let t = 0;
+    scn.issues.forEach(function (is) {
+      let best = 0;
+      is.options.forEach(function (o) { best = Math.max(best, Number(o.buyer) + Number(o.seller)); });
+      t += best;
+    });
+    return t;
+  }
+
+  function allPackages(scn) {
+    let acc = [{}];
+    scn.issues.forEach(function (is) {
+      const next = [];
+      acc.forEach(function (base) {
+        is.options.forEach(function (o) {
+          const p = Object.assign({}, base);
+          p[is.id] = o.v;
+          next.push(p);
+        });
+      });
+      acc = next;
+    });
+    return acc;
+  }
+
+  function feasibleSet(scn) {
+    const bt = scn.seuils.buyer, st = scn.seuils.seller;
+    return allPackages(scn).filter(function (p) {
+      return points(scn, 'buyer', p).total >= bt && points(scn, 'seller', p).total >= st;
+    });
+  }
+
+  function jointEfficiency(scn, buyerTotal, sellerTotal) {
+    return Math.round(((buyerTotal + sellerTotal) / jointMax(scn)) * 100);
+  }
+
+  /* ---------- lecture d'un message -------------------------------------- */
+
+  function normalise(t) {
+    return String(t || '')
+      .toLowerCase()
+      .replace(/[’']/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function snap(issue, v) {
+    let best = null, d = Infinity;
+    issue.options.forEach(function (o) {
+      const dd = Math.abs(Number(o.v) - Number(v));
+      if (dd < d) { d = dd; best = o.v; }
+    });
+    return best;
+  }
+
+  function parseOffer(text, scn) {
+    const t = normalise(text);
+    const out = {};
+    let m;
+
+    // prix : nombre suivi de € / euros
+    const priceRe = /(\d{2}(?:[.,]\d{1,2})?)\s*(?:€|euros?|eur\b)/g;
+    let cand = [];
+    while ((m = priceRe.exec(t))) {
+      const v = parseFloat(m[1].replace(',', '.'));
+      if (v >= 40 && v <= 52) cand.push(v);
+    }
+    if (!cand.length) {
+      const bare = /(?:prix|à|a)\s*(?:de\s*)?(\d{2})(?!\s*(?:jours?|semaines?|000))/g;
+      while ((m = bare.exec(t))) {
+        const v = parseFloat(m[1]);
+        if (v >= 40 && v <= 52) cand.push(v);
+      }
+    }
+    if (cand.length) out.prix = snap(issueMap(scn).prix, cand[cand.length - 1]);
+
+    // paiement : nombre suivi de jours
+    const payRe = /(\d{1,3})\s*(?:jours?|j\b)/g;
+    let pays = [];
+    while ((m = payRe.exec(t))) {
+      const v = parseFloat(m[1]);
+      if (v >= 20 && v <= 120) pays.push(v);
+    }
+    if (pays.length) out.paiement = snap(issueMap(scn).paiement, pays[0]);
+
+    // livraison : nombre suivi de semaines
+    const leadRe = /(\d{1,2})\s*(?:semaines?|sem\b)/g;
+    let leads = [];
+    while ((m = leadRe.exec(t))) {
+      const v = parseFloat(m[1]);
+      if (v >= 1 && v <= 14) leads.push(v);
+    }
+    if (leads.length) out.livraison = snap(issueMap(scn).livraison, leads[0]);
+
+    return out;
+  }
+
+  function classify(text) {
+    const t = normalise(text);
+    const has = function (re) { return re.test(t); };
+    return {
+      vide: t.length === 0,
+      question: has(/\?/) || has(/^(quel|quelle|quels|quelles|combien|pourquoi|comment|est-ce|pouvez|pourriez|serait-il|quand|où)/),
+      conditionnel: has(/\bsi\b/) && has(/\b(alors|nous|je|vous|on)\b/),
+      menace: has(/concurrent|autre fournisseur|ailleurs|rompre|arrêter|stop|je vais voir/),
+      flatterie: has(/confiance|qualité|partenaire|longue date|fidèle|satisfait/),
+      urgence: has(/avant|fin du mois|rapidement|urgent|délai serré|saison/),
+      accepte: has(/\bd'accord\b|\bok\b|\baccepte\b|\bje signe\b|c'est bon|marché conclu|on a un accord/),
+      refuse: has(/\bnon\b|impossible|pas question|refuse|hors de question/),
+      prix: has(/prix|tarif|coût|cout|euro|€/),
+      paiement: has(/paiement|payer|jours|trésorerie|tresorerie|facture/),
+      livraison: has(/livraison|délai de livraison|delai de livraison|semaines|réappro|reappro/),
+      matiere: has(/acier|matière|matiere|énergie|energie|volume|marge|coût de revient/)
+    };
+  }
+
+  /* ---------- bot : round 1 --------------------------------------------- */
+
+  function pick(arr, seed) {
+    return arr[Math.abs(seed) % arr.length];
+  }
+
+  function fmt(scn, pkg) {
+    return scn.issues.map(function (is) {
+      const o = is.options.find(function (o) { return Number(o.v) === Number(pkg[is.id]); });
+      return o ? o.label : String(pkg[is.id]);
+    }).join(' · ');
+  }
+
+  function newBotState(scn) {
+    return {
+      round: 0,
+      offer: Object.assign({}, scn.bot.echelle[0]),
+      history: [],
+      studentPkg: Object.assign({}, scn.statuQuo),
+      lastStudentPkg: null,
+      refusals: 0,
+      accepted: null,
+      done: false
+    };
+  }
+
+  function answerQuestion(scn, text) {
+    const c = classify(text);
+    const q = scn.bot.questions;
+    if (/pourquoi|hausse|augment|augmentation/.test(normalise(text))) return q.hausse;
+    if (/marge|bénéfice|benefice/.test(normalise(text))) return q.marge;
+    if (/volume|quantité|quantite|12 ?000/.test(normalise(text))) return q.volume;
+    if (/concurrent|autre fournisseur|ailleurs/.test(normalise(text))) return q.concurrent;
+    if (c.livraison && c.question) return q.livraison;
+    if (c.paiement && c.question) return q.paiement;
+    if (/qualité|qualite|certif|défaut|defaut/.test(normalise(text))) return q.qualite;
+    if (/durée|duree|engagement|mois|an\b/.test(normalise(text))) return q.duree;
+    if (/client/.test(normalise(text))) return q.autreClient;
+    return q.defaut;
+  }
+
+  function botTurn(state, text, structuredOffer) {
+    const scn = sc();
+    const c = classify(text);
+    const parsed = structuredOffer && Object.keys(structuredOffer).length
+      ? structuredOffer
+      : parseOffer(text, scn);
+
+    // une question qui ne cite qu'un seul chiffre reste une question
+    let hasOffer = Object.keys(parsed).length > 0;
+    if (hasOffer && c.question && Object.keys(parsed).length < 2) {
+      Object.keys(parsed).forEach(function (k) { delete parsed[k]; });
+      hasOffer = false;
+    }
+    const pkg = Object.assign({}, state.studentPkg, parsed);
+
+    state.round += 1;
+    const ladder = scn.bot.echelle;
+    const step = Math.min(1 + Math.floor(state.round / 2), ladder.length - 1);
+    const seuil = scn.bot.seuilAccept[Math.min(state.round - 1, scn.bot.seuilAccept.length - 1)];
+
+    const reply = { text: '', offer: null, accepted: false, rejected: false, state: state, pkg: pkg };
+
+    // accepter l'offre du bot telle quelle
+    if (!hasOffer && c.accepte && state.offer) {
+      state.accepted = Object.assign({}, state.offer);
+      state.done = true;
+      reply.accepted = true;
+      reply.offer = state.accepted;
+      reply.text = 'Parfait, je note votre accord : ' + fmt(scn, state.accepted) + '. L\'avenant part demain matin.';
+      state.history.push({ who: 'student', text: text });
+      state.history.push({ who: 'bot', text: reply.text });
+      return reply;
+    }
+
+    if (!hasOffer) {
+      const a = c.question ? answerQuestion(scn, text) : '';
+      const relance = pick(scn.bot.relances, state.round + text.length);
+      reply.text = (a ? a + ' ' : '') + relance;
+      reply.state.offer = state.offer;
+      reply.state.history.push({ who: 'student', text: text });
+      reply.state.history.push({ who: 'bot', text: reply.text });
+      if (state.round >= scn.maxEchanges) return finalRound(state, reply, scn);
+      return reply;
+    }
+
+    // le bot note la proposition
+    const bpts = points(scn, 'seller', pkg).total;
+    if (bpts < scn.seuils.seller) {
+      state.refusals = (state.refusals || 0) + 1;
+    } else {
+      state.refusals = 0;
+    }
+    state.studentPkg = pkg;
+    state.lastStudentPkg = pkg;
+
+    if (bpts >= Math.max(seuil, scn.seuils.seller)) {
+      state.accepted = pkg;
+      state.done = true;
+      reply.accepted = true;
+      reply.offer = pkg;
+      reply.text = 'C\'est bon pour moi : ' + fmt(scn, pkg) + '. Je fais préparer l\'avenant, il part demain.';
+      state.history.push({ who: 'student', text: text });
+      state.history.push({ who: 'bot', text: reply.text });
+      return reply;
+    }
+
+    // contre-proposition
+    let counter = Object.assign({}, ladder[step]);
+    // le bot prend ce qui l'arrange déjà
+    scn.issues.forEach(function (is) {
+      if (optionPoints(is, 'seller', pkg[is.id]) > optionPoints(is, 'seller', counter[is.id])) {
+        counter[is.id] = pkg[is.id];
+      }
+    });
+    // et si le paquet n'apporte rien de visible à l'étudiant, il concède encore un cran
+    if (points(scn, 'buyer', counter).total <= points(scn, 'buyer', state.offer).total &&
+        step < ladder.length - 1) {
+      counter = Object.assign({}, ladder[step + 1]);
+      scn.issues.forEach(function (is) {
+        if (optionPoints(is, 'seller', pkg[is.id]) > optionPoints(is, 'seller', counter[is.id])) {
+          counter[is.id] = pkg[is.id];
+        }
+      });
+    }
+
+    const below = bpts < scn.seuils.seller;
+    const progress = points(scn, 'buyer', counter).total - points(scn, 'buyer', state.offer).total;
+
+    const ouvre = below
+      ? pick(['Là, je ne peux pas vous suivre.', 'Ça ne tient pas, désolée.', 'Je vais être franche : c\'est en dessous de mon coût.'], state.round)
+      : pick(['C\'est noté.', 'Je vous entends.', 'D\'accord, on avance.'], state.round);
+
+    const pont = c.conditionnel
+      ? 'J\'aime bien cette logique de donnant-donnant, c\'est comme ça qu\'on va trouver quelque chose. '
+      : '';
+
+    const pousse = pick([
+      'De votre côté, qu\'est-ce qui compte le plus : le prix, la trésorerie ou les délais ?',
+      'Dites-moi ce qui est le plus important pour vous, je vous dirai où je peux bouger.',
+      'Sur quoi avez-vous le plus de marge de manœuvre ?',
+      'Ce qui m\'aide, c\'est de savoir ce qui est non négociable pour vous.'
+    ], state.round + 2);
+
+    state.offer = counter;
+    reply.offer = counter;
+    reply.text = ouvre + ' ' + pont +
+      'Je peux vous proposer ' + fmt(scn, counter) + '.' +
+      (progress > 0 ? ' C\'est un effort réel de mon côté.' : '') +
+      ' ' + pousse;
+
+    state.history.push({ who: 'student', text: text });
+    state.history.push({ who: 'bot', text: reply.text });
+
+    if (state.refusals >= 3) {
+      state.done = true;
+      reply.done = true;
+      reply.text += ' Et pour être claire : je ne descendrai pas plus bas que mon offre actuelle. Si ça ne vous va pas, nous arrêtons là.';
+      return reply;
+    }
+    if (state.round >= scn.maxEchanges) return finalRound(state, reply, scn);
+    return reply;
+  }
+
+  function finalRound(state, reply, scn) {
+    state.done = true;
+    const last = state.offer;
+    reply.text = 'Nous sommes au bout du temps que je peux vous accorder aujourd\'hui. Ma dernière proposition, c\'est ' +
+      fmt(scn, last) + '. À prendre ou à laisser, et je dois raccrocher.';
+    reply.offer = last;
+    reply.final = true;
+    reply.state = state;
+    return reply;
+  }
+
+  /* ---------- coach : round 2 ------------------------------------------- */
+
+  function bestStep(scn, side, pkg, skipId) {
+    let best = null, gain = 0;
+    scn.issues.forEach(function (is) {
+      if (skipId && is.id === skipId) return;
+      const idx = is.options.findIndex(function (o) { return Number(o.v) === Number(pkg[is.id]); });
+      const towards = side === 'buyer' ? idx - 1 : idx + 1;
+      if (towards >= 0 && towards < is.options.length) {
+        const g = optionPoints(is, side, is.options[towards].v) - optionPoints(is, side, pkg[is.id]);
+        if (g > gain) { gain = g; best = is; }
+      }
+    });
+    return best ? { issue: best, gain: gain } : null;
+  }
+
+  function coachAdvice(scn, side, ctx) {
+    const seuil = scn.seuils[side];
+    const mine = ctx.myPkg || Object.assign({}, scn.statuQuo);
+    const peer = ctx.peerPkg || null;
+    const out = { titre: '', conseil: '', phrase: '', offre: null, score: 0, seuil: seuil };
+
+    if (!peer) {
+      const myScore = points(scn, side, mine).total;
+      out.score = myScore;
+      out.titre = 'Ouvre la discussion';
+      out.conseil = 'Ton point de départ te donne ' + myScore + ' points (seuil : ' + seuil + '). Annonce une offre ambitieuse mais crédible, puis pose une question sur leurs contraintes.';
+      out.offre = Object.assign({}, mine);
+      out.phrase = 'Je vous propose ' + fmt(scn, mine) + '. Qu\'est-ce qui est le plus difficile pour vous dans cette proposition ?';
+      return out;
+    }
+
+    const peerScore = points(scn, side, peer).total;
+    if (peerScore >= seuil) {
+      out.score = peerScore;
+      out.titre = 'Offre acceptable';
+      out.conseil = 'Leur proposition te donne ' + peerScore + ' points, au-dessus de ton seuil de ' + seuil + '. Tu peux signer, ou tenter un dernier geste sur ' + cheapestIssueLabel(scn, side, peer) + '.';
+      out.phrase = 'D\'accord pour ' + fmt(scn, peer) + '. Je signe si on ajoute un geste sur ' + cheapestIssueLabel(scn, side, peer) + '.';
+      return out;
+    }
+
+    // contre-proposition : partir de leur offre, garder l'axe qu'ils poussent,
+    // et remonter sur les autres jusqu'au seuil
+    const pushedId = pushesTop(scn, ctx.pushes);
+    const target = Object.assign({}, peer);
+    const improved = {};
+    let guard = 0, step;
+    while (points(scn, side, target).total < seuil && guard++ < 12) {
+      step = bestStep(scn, side, target, pushedId);
+      if (!step) break;
+      const idx = step.issue.options.findIndex(function (o) { return Number(o.v) === Number(target[step.issue.id]); });
+      target[step.issue.id] = step.issue.options[side === 'buyer' ? idx - 1 : idx + 1].v;
+      improved[step.issue.id] = step.gain;
+    }
+    let alsoPushed = false;
+    guard = 0;
+    while (points(scn, side, target).total < seuil && guard++ < 12 && (step = bestStep(scn, side, target))) {
+      const idx = step.issue.options.findIndex(function (o) { return Number(o.v) === Number(target[step.issue.id]); });
+      target[step.issue.id] = step.issue.options[side === 'buyer' ? idx - 1 : idx + 1].v;
+      improved[step.issue.id] = step.gain;
+      if (step.issue.id === pushedId) alsoPushed = true;
+    }
+    const targetScore = points(scn, side, target).total;
+    out.score = targetScore;
+
+    if (targetScore >= seuil) {
+      const pushed = issueMap(scn)[pushedId];
+      const pushedOpt = pushed.options.find(function (o) { return Number(o.v) === Number(peer[pushedId]); });
+      const changed = scn.issues.filter(function (is) {
+        return Number(target[is.id]) !== Number(peer[is.id]) && is.id !== pushedId;
+      }).map(function (is) {
+        const o = is.options.find(function (o) { return Number(o.v) === Number(target[is.id]); });
+        return o.label + ' sur ' + is.label.toLowerCase();
+      });
+      out.titre = 'Ta contre-proposition';
+      out.conseil = 'Leur offre te donne ' + peerScore + ' points, il t\'en manque ' + (seuil - peerScore) + '. En gardant leur ' +
+        pushedOpt.label + ' sur ' + pushed.label.toLowerCase() +
+        (changed.length ? ' et en demandant ' + changed.join(' et ') : '') +
+        ', tu arrives à ' + targetScore + ' points.';
+      out.offre = target;
+      out.phrase = (changed.length && !alsoPushed)
+        ? 'Je reprends votre ' + pushedOpt.label + ' sur ' + pushed.label.toLowerCase() + ', mais il me faut ' + changed.join(' et ') + '.'
+        : 'Je vous propose ' + fmt(scn, target) + '.';
+      return out;
+    }
+
+    out.titre = 'Refuse et repars de ta position';
+    out.conseil = 'Même en prenant tout ce qu\'ils offrent et en demandant un cran partout, tu plafonnes à ' + targetScore + ' points, sous ton seuil de ' + seuil + '. Refuse poliment et propose ton propre paquet.';
+    out.offre = Object.assign({}, mine);
+    out.phrase = 'Cette proposition ne passe pas de mon côté. Voici ce que je peux signer : ' + fmt(scn, mine) + '.';
+    return out;
+  }
+
+  function pushesTop(scn, pushes) {
+    if (!pushes) return 'prix';
+    let best = 'prix', n = -1;
+    Object.keys(pushes).forEach(function (k) { if (pushes[k] > n) { n = pushes[k]; best = k; } });
+    return best;
+  }
+
+  function pushedLabel(scn, pushes) {
+    if (!pushes) return 'le prix';
+    let best = null, n = -1;
+    Object.keys(pushes).forEach(function (k) { if (pushes[k] > n) { n = pushes[k]; best = k; } });
+    const is = issueMap(scn)[best];
+    return is ? is.label.toLowerCase() : 'le prix';
+  }
+
+  function cheapestIssueLabel(scn, side, pkg) {
+    let best = null, cost = Infinity;
+    scn.issues.forEach(function (is) {
+      const idx = is.options.findIndex(function (o) { return Number(o.v) === Number(pkg[is.id]); });
+      const towards = side === 'buyer' ? idx - 1 : idx + 1;
+      if (towards >= 0 && towards < is.options.length) {
+        const c = optionPoints(is, side, pkg[is.id]) - optionPoints(is, side, is.options[towards].v);
+        if (c < cost) { cost = c; best = is; }
+      }
+    });
+    return best ? best.label.toLowerCase() : 'le prix';
+  }
+
+  function demandLabel(scn, side, peer) {
+    // l'axe où l'étudiant gagne le plus en demandant un cran
+    let best = null, gain = -1;
+    scn.issues.forEach(function (is) {
+      const idx = is.options.findIndex(function (o) { return Number(o.v) === Number(peer[is.id]); });
+      const towards = side === 'buyer' ? idx - 1 : idx + 1;
+      if (towards >= 0 && towards < is.options.length) {
+        const g = optionPoints(is, side, is.options[towards].v) - optionPoints(is, side, peer[is.id]);
+        if (g > gain) { gain = g; best = is; }
+      }
+    });
+    if (!best) return 'un geste sur le prix';
+    const idx = best.options.findIndex(function (o) { return Number(o.v) === Number(peer[best.id]); });
+    const towards = side === 'buyer' ? idx - 1 : idx + 1;
+    return best.label.toLowerCase() + ' à ' + best.options[towards].label;
+  }
+
+  function counterFor(scn, side, peer, pushes) {
+    const pkg = Object.assign({}, peer);
+    // concède un cran sur l'axe que l'autre pousse, si ça coûte peu
+    const is = issueMap(scn)[pushes ? Object.keys(pushes).sort(function (a, b) { return pushes[b] - pushes[a]; })[0] : 'prix'];
+    if (is) {
+      const idx = is.options.findIndex(function (o) { return Number(o.v) === Number(pkg[is.id]); });
+      const towards = side === 'buyer' ? idx + 1 : idx - 1;
+      if (towards >= 0 && towards < is.options.length) pkg[is.id] = is.options[towards].v;
+    }
+    // demande un cran sur l'axe qui rapporte le plus
+    let best = null, gain = -1;
+    scn.issues.forEach(function (iss) {
+      const idx = iss.options.findIndex(function (o) { return Number(o.v) === Number(pkg[iss.id]); });
+      const towards = side === 'buyer' ? idx - 1 : idx + 1;
+      if (towards >= 0 && towards < iss.options.length) {
+        const g = optionPoints(iss, side, iss.options[towards].v) - optionPoints(iss, side, pkg[iss.id]);
+        if (g > gain) { gain = g; best = iss; }
+      }
+    });
+    if (best) {
+      const idx = best.options.findIndex(function (o) { return Number(o.v) === Number(pkg[best.id]); });
+      const towards = side === 'buyer' ? idx - 1 : idx + 1;
+      pkg[best.id] = best.options[towards].v;
+    }
+    return pkg;
+  }
+
+  /* ---------- feedback de langue / tactique ----------------------------- */
+
+  function languageFeedback(scn, transcript) {
+    const mine = transcript.filter(function (m) { return m.who === 'student'; }).map(function (m) { return m.text; });
+    const all = mine.join(' ');
+    const out = [];
+    const cond = /\bsi\b[^.!?]*\b(alors|nous|je|vous|on)\b/i.test(all);
+    const questions = mine.filter(function (t) { return /\?/.test(t); }).length;
+    if (cond) out.push(scn.feedback.conditionnel);
+    if (questions >= 2) out.push(scn.feedback.question);
+    if (questions === 0 && mine.length >= 3) out.push(scn.feedback.aucuneQuestion);
+    if (/\b(acier|matière|matiere|volume|coût|cout|marge|énergie|energie)\b/i.test(all)) out.push(scn.feedback.matiere);
+    if (mine.length >= 3) out.push(scn.feedback.ancrage);
+    return out;
+  }
+
+  root.NegoEngine = {
+    points: points,
+    maxFor: maxFor,
+    jointMax: jointMax,
+    jointEfficiency: jointEfficiency,
+    allPackages: allPackages,
+    feasibleSet: feasibleSet,
+    parseOffer: parseOffer,
+    classify: classify,
+    newBotState: newBotState,
+    botTurn: botTurn,
+    coachAdvice: coachAdvice,
+    languageFeedback: languageFeedback,
+    fmt: fmt,
+    issueMap: issueMap,
+    optionPoints: optionPoints
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Transport temps réel : client MQTT 3.1.1 minimal au-dessus de WebSocket.
+   Aucune bibliothèque externe. Suffit pour publier/s'abonner en QoS 0. */
+(function (root) {
+  'use strict';
+  const enc = new TextEncoder();
+
+  function utf8(str) {
+    const b = enc.encode(String(str));
+    return [b.length >> 8, b.length & 255].concat(Array.from(b));
+  }
+  function varint(n) {
+    const out = [];
+    do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 0x80; out.push(d); } while (n > 0);
+    return out;
+  }
+  function frame(type, flags, body) {
+    return new Uint8Array([(type << 4) | flags].concat(varint(body.length), body));
+  }
+  function connectPacket(clientId, keepalive) {
+    const body = [].concat(utf8('MQTT'), [4, 2, (keepalive >> 8) & 255, keepalive & 255], utf8(clientId));
+    return frame(1, 0, body);
+  }
+  function subscribePacket(id, topic) {
+    return frame(8, 2, [(id >> 8) & 255, id & 255].concat(utf8(topic), [0]));
+  }
+  function publishPacket(topic, payload) {
+    const p = enc.encode(payload);
+    return frame(3, 0, utf8(topic).concat(Array.from(p)));
+  }
+
+  function parse(buffer) {
+    const buf = new Uint8Array(buffer);
+    const type = buf[0] >> 4;
+    let i = 1, mult = 1, len = 0, b;
+    do { b = buf[i++]; len += (b & 127) * mult; mult *= 128; } while (b & 128);
+    const body = buf.subarray(i, i + len);
+    if (type === 3) {
+      const tl = (body[0] << 8) | body[1];
+      const topic = new TextDecoder().decode(body.subarray(2, 2 + tl));
+      const payload = new TextDecoder().decode(body.subarray(2 + tl));
+      return { type: 'publish', topic: topic, payload: payload };
+    }
+    return { type: type };
+  }
+
+  function createRelay(opts) {
+    const url = opts.url;
+    const onMessage = opts.onMessage || function () {};
+    const onStatus = opts.onStatus || function () {};
+    const clientId = 'nego-' + Math.random().toString(36).slice(2, 10);
+    const topics = new Set();
+    let ws = null, connected = false, pid = 1, closed = false, retry = 0, pingTimer = null;
+    const queue = [];
+
+    function status(s) { try { onStatus(s); } catch (e) {} }
+
+    function scheduleRetry() {
+      if (closed) return;
+      retry = Math.min(retry + 1, 6);
+      const wait = retry * 1500;
+      status('reconnecting');
+      setTimeout(connect, wait);
+    }
+
+    function connect() {
+      if (closed) return;
+      status('connecting');
+      try { ws = new WebSocket(url, ['mqtt']); } catch (e) { scheduleRetry(); return; }
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = function () { ws.send(connectPacket(clientId, 45)); };
+      ws.onmessage = function (ev) {
+        const msg = parse(ev.data);
+        if (msg.type === 2) {
+          connected = true; retry = 0; status('online');
+          topics.forEach(function (t) { ws.send(subscribePacket(pid++, t)); });
+          while (queue.length) { ws.send(publishPacket(queue[0].t, queue[0].p)); queue.shift(); }
+          clearInterval(pingTimer);
+          pingTimer = setInterval(function () {
+            if (connected && ws && ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0]));
+          }, 30000);
+        } else if (msg.type === 'publish') {
+          onMessage(msg.topic, msg.payload);
+        }
+      };
+      ws.onclose = function () {
+        connected = false; clearInterval(pingTimer);
+        if (!closed) { status('offline'); scheduleRetry(); }
+      };
+      ws.onerror = function () {};
+    }
+
+    connect();
+
+    return {
+      subscribe: function (topic) {
+        topics.add(topic);
+        if (connected && ws && ws.readyState === 1) ws.send(subscribePacket(pid++, topic));
+      },
+      publish: function (topic, obj) {
+        const payload = JSON.stringify(obj);
+        if (connected && ws && ws.readyState === 1) ws.send(publishPacket(topic, payload));
+        else queue.push({ t: topic, p: payload });
+      },
+      isOnline: function () { return connected; },
+      close: function () { closed = true; clearInterval(pingTimer); try { ws.close(); } catch (e) {} }
+    };
+  }
+
+  root.NegoTransport = { createRelay: createRelay, BROKER: 'wss://broker.hivemq.com:8884/mqtt' };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Nego Lab — interface. Vanilla JS, aucun build. */
+(function () {
+  'use strict';
+  const S = window.NEGO_SCENARIO;
+  const E = window.NegoEngine;
+  const T = window.NegoTransport;
+  const $ = function (id) { return document.getElementById(id); };
+
+  const store = {
+    get: function (k, d) {
+      try { const v = localStorage.getItem('nego_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; }
+    },
+    set: function (k, v) { try { localStorage.setItem('nego_' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  const state = {
+    name: store.get('name', ''),
+    mode: 'train',
+    side: 'buyer',
+    bot: null,
+    myPkg: null,
+    transcript: [],
+    finalPkg: null,
+    room: null,
+    awaitingFinal: false,
+    results: {}
+  };
+
+  function show(id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === id); });
+    $('btn-home').style.display = id === 'v-home' ? 'none' : 'inline-flex';
+    window.scrollTo(0, 0);
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2600);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- briques communes ---------- */
+
+  function optLabel(issueId, v) {
+    const is = E.issueMap(S)[issueId];
+    const o = is.options.find(function (o) { return Number(o.v) === Number(v); });
+    return o ? o.label : String(v);
+  }
+
+  function offerChips(pkg) {
+    if (!pkg) return '';
+    return S.issues.map(function (is) {
+      return '<div><i>' + esc(is.court) + '</i>' + esc(optLabel(is.id, pkg[is.id])) + '</div>';
+    }).join('');
+  }
+
+  function sheetHTML(side, pkg) {
+    let html = '<table class="sheet"><tr><th>Sujet</th><th>Option</th><th style="text-align:right">Points</th></tr>';
+    S.issues.forEach(function (is) {
+      is.options.forEach(function (o, i) {
+        const cur = pkg && Number(pkg[is.id]) === Number(o.v);
+        html += '<tr class="' + (cur ? 'hl' : '') + '"><td>' + (i === 0 ? esc(is.label) : '') + '</td><td>' +
+          esc(o.label) + '</td><td class="num">' + o[side] + '</td></tr>';
+      });
+    });
+    return html + '</table>';
+  }
+
+  function scoreOf(side, pkg) { return E.points(S, side, pkg).total; }
+
+  function fillSelects(prefix, pkg) {
+    S.issues.forEach(function (is) {
+      const sel = $(prefix + '-' + is.id);
+      if (!sel) return;
+      sel.innerHTML = is.options.map(function (o) {
+        return '<option value="' + o.v + '">' + esc(o.label) + '</option>';
+      }).join('');
+      sel.value = String(pkg[is.id]);
+      sel.onchange = function () { onSelectChange(prefix); };
+    });
+  }
+
+  function readSelects(prefix) {
+    const pkg = {};
+    S.issues.forEach(function (is) { pkg[is.id] = Number($(prefix + '-' + is.id).value); });
+    return pkg;
+  }
+
+  function onSelectChange(prefix) {
+    if (prefix === 'r1') {
+      state.myPkg = readSelects('r1');
+      renderR1Side();
+    } else if (prefix === 'rm' && state.room) {
+      state.room.myPkg = readSelects('rm');
+      renderRoomSide();
+    }
+  }
+
+  function addMsg(prefix, cls, text, offer, who) {
+    const box = $(prefix + '-msgs');
+    const div = document.createElement('div');
+    div.className = 'msg ' + cls;
+    div.innerHTML = (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(text) +
+      (offer ? '<div class="offer">' + offerChips(offer) + '</div>' : '');
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function typing(prefix, label) {
+    const box = $(prefix + '-msgs');
+    const div = document.createElement('div');
+    div.className = 'typing';
+    div.textContent = label;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  /* ---------- accueil ---------- */
+
+  function init() {
+    $('inp-name').value = state.name || '';
+    $('inp-class2').value = store.get('classCode', 'esce-cmde-2027');
+    $('inp-class').value = store.get('classCode', 'esce-cmde-2027');
+    $('inp-name').addEventListener('input', function () {
+      state.name = this.value.trim().slice(0, 24);
+      store.set('name', state.name);
+    });
+    $('go-train').addEventListener('click', function () { openBrief('train'); });
+    $('go-room').addEventListener('click', function () { requireName(); show('v-roomsetup'); });
+    $('go-teacher').addEventListener('click', function () { show('v-teacher'); });
+    $('btn-home').addEventListener('click', function () { show('v-home'); });
+    $('brief-back').addEventListener('click', function () { show('v-home'); });
+    $('brief-start').addEventListener('click', function () {
+      if (state.mode === 'train') startTraining(); else show('v-roomsetup');
+    });
+    $('r1-send').addEventListener('click', r1Send);
+    $('r1-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); r1Send(); }
+    });
+    $('r1-quit').addEventListener('click', function () { finishRound1(null, 'Rompu'); });
+    $('r1-apply').addEventListener('click', function () {
+      state.myPkg = readSelects('r1');
+      renderR1Side();
+      toast('Offre à jour : ' + S.issues.map(function (is) { return optLabel(is.id, state.myPkg[is.id]); }).join(' · '));
+    });
+    $('d1-again').addEventListener('click', startTraining);
+    $('d1-duel').addEventListener('click', function () { show('v-roomsetup'); });
+    $('d1-dl').addEventListener('click', downloadTranscript);
+    $('room-back').addEventListener('click', function () { show('v-home'); });
+    $('room-enter').addEventListener('click', enterRoom);
+    $('rm-send').addEventListener('click', rmSend);
+    $('rm-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); rmSend(); }
+    });
+    $('rm-coach-refresh').addEventListener('click', refreshCoach);
+    $('rm-coach-use').addEventListener('click', function () {
+      if (!state.room || !state.room.advice || !state.room.advice.offre) return;
+      fillSelects('rm', state.room.advice.offre);
+      onSelectChange('rm');
+      toast('Offre du partenaire chargée.');
+    });
+    $('rm-accept').addEventListener('click', acceptPackage);
+    $('rm-leave').addEventListener('click', leaveRoom);
+    $('d2-again').addEventListener('click', function () { show('v-roomsetup'); });
+    $('d2-dl').addEventListener('click', downloadTranscript);
+    $('d2-home').addEventListener('click', function () { show('v-home'); });
+    $('t-start').addEventListener('click', startTeacher);
+    $('t-test').addEventListener('click', testRelay);
+    fillSelects('r1', S.statuQuo);
+    fillSelects('rm', S.statuQuo);
+  }
+
+  function requireName() {
+    if (!state.name) {
+      const v = prompt('Ton prénom (visible par ton camarade) :');
+      if (v) { state.name = v.trim().slice(0, 24); store.set('name', state.name); $('inp-name').value = state.name; }
+    }
+    return state.name;
+  }
+
+  /* ---------- brief ---------- */
+
+  function openBrief(mode) {
+    state.mode = mode;
+    $('brief-mode').textContent = mode === 'train' ? 'Entraînement' : 'Duel';
+    $('brief-kick').textContent = mode === 'train' ? 'Brief · entraînement' : 'Brief · duel';
+    $('brief-title').textContent = mode === 'train' ? 'Le contrat 2027' : 'Le même contrat, deux camps';
+    $('brief-text').innerHTML = S.brief.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    $('brief-seuil').textContent = S.seuilTexte;
+    $('brief-threshold').textContent = S.seuils.buyer;
+    $('brief-role').textContent = mode === 'train' ? S.monRole : 'choisi à l\'entrée de la salle';
+    $('brief-sheet').innerHTML = sheetHTML('buyer', S.statuQuo) +
+      '<p class="muted" style="margin-top:10px">Le contrat 2026 (46 € · 30 jours · 8 semaines) te donne déjà ' +
+      scoreOf('buyer', S.statuQuo) + ' points.</p>';
+    $('brief-start').textContent = mode === 'train' ? 'Commencer l\'entraînement' : 'Choisir une salle';
+    show('v-brief');
+  }
+
+  /* ---------- round 1 ---------- */
+
+  function startTraining() {
+    state.mode = 'train';
+    state.side = 'buyer';
+    state.bot = E.newBotState(S);
+    state.myPkg = Object.assign({}, S.statuQuo);
+    state.transcript = [];
+    state.awaitingFinal = false;
+    $('r1-msgs').innerHTML = '';
+    fillSelects('r1', state.myPkg);
+    addMsg('r1', 'bot', S.bot.ouverture, null, 'Nadia Berthier');
+    state.transcript.push({ who: 'bot', text: S.bot.ouverture });
+    renderR1();
+    show('v-round1');
+    setStatus('', 'entraînement');
+  }
+
+  function renderR1() {
+    const b = state.bot;
+    $('r1-round').textContent = 'échange ' + Math.min(b.round, S.maxEchanges) + ' / ' + S.maxEchanges;
+    renderR1Side();
+  }
+
+  function renderR1Side() {
+    const me = scoreOf('buyer', state.myPkg);
+    $('r1-scoretag').textContent = me + ' pt' + (me > 1 ? 's' : '');
+    $('r1-batt').style.width = Math.max(3, Math.min(100, Math.round((me / S.seuils.buyer) * 100))) + '%';
+    $('r1-sheet').innerHTML = sheetHTML('buyer', state.myPkg);
+    $('r1-myoffer').innerHTML = offerChips(state.myPkg);
+  }
+
+  function r1Send() {
+    const text = $('r1-input').value.trim();
+    const join = $('r1-join').checked;
+    const offer = join ? readSelects('r1') : null;
+    if (!text && !offer) return;
+    if (state.bot.done && state.bot.accepted) return;
+    if (state.awaitingFinal && !E.classify(text).accepte) {
+      addMsg('r1', 'me', text || '(offre)', offer, state.name || 'Moi');
+      state.transcript.push({ who: 'student', text: text, offer: offer });
+      $('r1-input').value = '';
+      setTimeout(function () { finishRound1(null, 'Pas d\'accord'); }, 300);
+      return;
+    }
+
+    addMsg('r1', 'me', text || '(offre)', offer, state.name || 'Moi');
+    state.transcript.push({ who: 'student', text: text, offer: offer });
+    if (offer) state.myPkg = offer;
+    $('r1-input').value = '';
+    renderR1Side();
+
+    const res = E.botTurn(state.bot, text, offer);
+    state.transcript.push({ who: 'bot', text: res.text });
+    const t = typing('r1', 'Nadia écrit…');
+    const delay = 650 + Math.min(1400, res.text.length * 8);
+    setTimeout(function () {
+      t.remove();
+      addMsg('r1', 'bot', res.text, res.offer, 'Nadia Berthier');
+      renderR1();
+      if (res.accepted) {
+        setTimeout(function () { finishRound1(state.bot.accepted, 'Accord'); }, 400);
+      } else if (res.final || (res.done && !res.accepted)) {
+        state.awaitingFinal = true;
+      }
+    }, delay);
+  }
+
+  function finishRound1(pkg, label) {
+    const batna = S.batna.buyer;
+    let me = 0, them = 0, eff = 0, signed = false;
+    if (pkg) {
+      me = scoreOf('buyer', pkg);
+      them = scoreOf('seller', pkg);
+      eff = E.jointEfficiency(S, me, them);
+      signed = me >= S.seuils.buyer;
+    }
+    const retenu = signed ? me : batna;
+    $('d1-title').textContent = pkg ? (signed ? 'Accord signé' : 'Accord signé sous ton seuil') : 'Pas d\'accord';
+    $('d1-me').textContent = retenu;
+    $('d1-them').textContent = pkg ? them : '—';
+    $('d1-eff').textContent = pkg ? eff + ' %' : '—';
+    $('d1-pkg').innerHTML = pkg ? offerChips(pkg) : '<div>Rien n\'a été signé.</div>';
+    $('d1-bar').style.width = (pkg ? eff : 0) + '%';
+
+    let effText;
+    if (!pkg) {
+      effText = 'Tu repars avec ton alternative : 45 € chez un autre fournisseur, 60 jours, 6 semaines. Elle vaut ' + batna +
+        ' points sur ta grille, soit ' + (batna >= S.seuils.buyer ? 'au-dessus' : 'sous') + ' ton seuil de ' + S.seuils.buyer + '.';
+    } else if (!signed) {
+      effText = 'Ce paquet te donne ' + me + ' points, sous ton seuil de ' + S.seuils.buyer + '. Ta direction refuse : ton score retenu est celui de ton alternative (' + batna + ').';
+    } else {
+      effText = 'Vous avez créé ' + (me + them) + ' points sur les ' + E.jointMax(S) + ' possibles, soit ' + eff +
+        ' % de la valeur maximale. Un accord à 46 € · 60 jours · 6 semaines n\'aurait créé que ' +
+        (E.points(S, 'buyer', { prix: 46, paiement: 60, livraison: 6 }).total + E.points(S, 'seller', { prix: 46, paiement: 60, livraison: 6 }).total) + ' points.';
+    }
+    $('d1-efftext').textContent = effText;
+
+    const fb = E.languageFeedback(S, state.transcript);
+    $('d1-feedback').innerHTML = fb.length
+      ? fb.map(function (t, i) { return '<div class="fb"><span class="n">' + (i + 1) + '</span><span>' + esc(t) + '</span></div>'; }).join('')
+      : '<p class="muted">Pas assez d\'échanges pour analyser ta tactique.</p>';
+
+    state.finalPkg = pkg;
+    state.trainingPkg = pkg;
+    show('v-debrief1');
+  }
+
+  function downloadTranscript() {
+    let lines = [];
+    if (state.mode === 'duel' && state.room) {
+      lines.push('Duel ' + state.room.code + ' — ' + (state.name || 'moi') + ' (' + state.room.side + ')');
+      state.room.log.forEach(function (m) {
+        lines.push('[' + m.who + '] ' + m.text + (m.offer ? '  (offre : ' + S.issues.map(function (is) { return optLabel(is.id, m.offer[is.id]); }).join(' / ') + ')' : ''));
+      });
+    } else {
+      lines.push('Entraînement — ' + (state.name || 'moi') + ' vs Nadia Berthier');
+      state.transcript.forEach(function (m) {
+        lines.push('[' + (m.who === 'student' ? (state.name || 'moi') : 'Nadia') + '] ' + m.text +
+          (m.offer ? '  (offre : ' + S.issues.map(function (is) { return optLabel(is.id, m.offer[is.id]); }).join(' / ') + ')' : ''));
+      });
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'negociation-' + (state.room ? state.room.code : 'entrainement') + '.txt';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  /* ---------- salle ---------- */
+
+  function setStatus(kind, text) {
+    const dot = $('hdr-dot');
+    dot.className = 'dot' + (kind === 'on' ? ' on' : kind === 'off' ? ' off' : kind === 'wait' ? ' wait' : '');
+    $('hdr-statustext').textContent = text;
+  }
+
+  function classCode() { return (store.get('classCode', 'esce-cmde-2027') || 'esce-cmde-2027').trim(); }
+  function roomTopic() { return 'nego/' + classCode() + '/' + state.room.code; }
+  function classTopic() { return 'nego/' + classCode(); }
+
+  function enterRoom() {
+    if (!requireName()) { $('room-err').textContent = 'Il faut un prénom pour que ton camarade te reconnaisse.'; return; }
+    const code = ($('inp-room').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    if (!code) { $('room-err').textContent = 'Entre le code de la salle.'; return; }
+    $('room-err').textContent = '';
+    let uid = store.get('uid', '');
+    if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 9); store.set('uid', uid); }
+    state.side = $('inp-side').value;
+    const cc = ($('inp-class2').value || '').trim();
+    if (cc) store.set('classCode', cc);
+    state.room = {
+      code: code, uid: uid, side: state.side, peer: null, peerPkg: null,
+      myPkg: Object.assign({}, S.statuQuo), myAccept: null, peerAccept: null,
+      pushes: {}, log: [], advice: null, relay: null, peerResult: null, myResult: null
+    };
+    fillSelects('rm', state.room.myPkg);
+    $('rm-msgs').innerHTML = '';
+    $('rm-side').textContent = state.side === 'buyer' ? 'acheteur' : 'vendeur';
+    $('rm-sub').textContent = 'salle ' + code + ' · connexion…';
+    $('rm-who').textContent = 'En attente de ton camarade…';
+    $('rm-avatar').textContent = '?';
+    show('v-room');
+    renderRoomSide();
+    setStatus('wait', 'connexion…');
+
+    const relay = T.createRelay({
+      url: T.BROKER,
+      onStatus: function (s) {
+        if (s === 'online') { setStatus('on', 'salle ' + code + ' connectée'); $('rm-sub').textContent = 'salle ' + code + ' · connectée'; }
+        else if (s === 'connecting' || s === 'reconnecting') { setStatus('wait', 'connexion…'); }
+        else { setStatus('off', 'hors ligne'); }
+      },
+      onMessage: onRoomMessage
+    });
+    state.room.relay = relay;
+    relay.subscribe(roomTopic());
+    relay.subscribe(classTopic());
+    const hello = { t: 'hello', from: uid, name: state.name, side: state.side };
+    setTimeout(function () { relay.publish(roomTopic(), hello); }, 900);
+    setTimeout(function () { relay.publish(roomTopic(), hello); }, 3200);
+    setTimeout(function () {
+      relay.publish(classTopic(), { t: 'presence', from: uid, name: state.name, room: code, side: state.side });
+    }, 1400);
+  }
+
+  function onRoomMessage(topic, payload) {
+    let m;
+    try { m = JSON.parse(payload); } catch (e) { return; }
+    if (!state.room) return;
+
+    if (topic === classTopic()) {
+      if (m.t === 'result') {
+        state.results[m.room] = m;
+        if ($('v-teacher').classList.contains('on')) renderTeacher();
+      }
+      return;
+    }
+
+    if (m.from === state.room.uid) return; // le broker renvoie mes propres messages
+
+    const r = state.room;
+    if (m.t === 'hello') {
+      if (r.peer && r.peer.from === m.from) return;
+      r.peer = { from: m.from, name: m.name || 'Camarade', side: m.side };
+      $('rm-who').textContent = m.name || 'Camarade';
+      $('rm-avatar').textContent = (m.name || '?').slice(0, 1).toUpperCase();
+      $('rm-sub').textContent = 'salle ' + r.code + ' · ' + (m.side === 'buyer' ? 'acheteur' : 'vendeur');
+      addMsg('rm', 'sys', (m.name || 'Camarade') + ' a rejoint la salle.');
+      if (m.side === r.side) {
+        addMsg('rm', 'sys', 'Attention : vous avez choisi le même rôle. L\'un de vous doit quitter et reprendre l\'autre rôle.');
+      }
+      refreshCoach();
+      return;
+    }
+    if (m.t === 'msg') {
+      addMsg('rm', 'them', m.text || '', m.offer || null, m.name || (r.peer ? r.peer.name : 'Camarade'));
+      r.log.push({ who: m.name || 'autre', text: m.text || '', offer: m.offer || null });
+      if (m.offer) r.peerPkg = m.offer;
+      countPushes(m);
+      refreshCoach();
+      return;
+    }
+    if (m.t === 'accept') {
+      r.peerAccept = m.pkg;
+      addMsg('rm', 'sys', (m.name || 'L\'autre camp') + ' valide : ' + S.issues.map(function (is) { return optLabel(is.id, m.pkg[is.id]); }).join(' · '));
+      checkAgreement();
+      return;
+    }
+    if (m.t === 'result') {
+      r.peerResult = m;
+      return;
+    }
+    if (m.t === 'bye') {
+      addMsg('rm', 'sys', (m.name || 'L\'autre camp') + ' a quitté la salle.');
+    }
+  }
+
+  function countPushes(m) {
+    const t = (m.text || '').toLowerCase();
+    const r = state.room;
+    ['prix', 'paiement', 'livraison'].forEach(function (k) {
+      const words = k === 'prix' ? ['prix', '€', 'tarif', 'cher'] :
+        k === 'paiement' ? ['jour', 'paiement', 'trésorerie', 'payer'] :
+        ['semaine', 'livraison', 'délai', 'delai'];
+      if (words.some(function (w) { return t.indexOf(w) >= 0; })) r.pushes[k] = (r.pushes[k] || 0) + 1;
+    });
+  }
+
+  function renderRoomSide() {
+    const r = state.room;
+    if (!r) return;
+    const me = scoreOf(r.side, r.myPkg);
+    $('rm-scoretag').textContent = me + ' pt' + (me > 1 ? 's' : '');
+    $('rm-batt').style.width = Math.max(3, Math.min(100, Math.round((me / S.seuils[r.side]) * 100))) + '%';
+    $('rm-sheet').innerHTML = sheetHTML(r.side, r.myPkg);
+    $('rm-acc').innerHTML = offerChips(r.myPkg);
+  }
+
+  function rmSend() {
+    const r = state.room;
+    if (!r) return;
+    const text = $('rm-input').value.trim();
+    const join = $('rm-join').checked;
+    const offer = join ? readSelects('rm') : null;
+    if (!text && !offer) return;
+    addMsg('rm', 'me', text || '(offre)', offer, state.name || 'Moi');
+    r.log.push({ who: state.name || 'moi', text: text, offer: offer });
+    if (offer) { r.myPkg = offer; renderRoomSide(); }
+    $('rm-input').value = '';
+    r.relay.publish(roomTopic(), { t: 'msg', from: r.uid, name: state.name, side: r.side, text: text, offer: offer });
+  }
+
+  function refreshCoach() {
+    const r = state.room;
+    if (!r) return;
+    const advice = E.coachAdvice(S, r.side, { myPkg: r.myPkg, peerPkg: r.peerPkg, pushes: r.pushes });
+    r.advice = advice;
+    $('rm-coach-tag').textContent = advice.score + ' / ' + S.seuils[r.side] + ' pts';
+    $('rm-coach-title').textContent = advice.titre;
+    $('rm-coach-text').textContent = advice.conseil;
+    $('rm-coach-phrase').textContent = advice.phrase;
+    if (advice.offre) {
+      $('rm-coach-offer').style.display = 'flex';
+      $('rm-coach-offer').innerHTML = offerChips(advice.offre);
+    } else {
+      $('rm-coach-offer').style.display = 'none';
+    }
+  }
+
+  function acceptPackage() {
+    const r = state.room;
+    if (!r) return;
+    const pkg = readSelects('rm');
+    r.myAccept = pkg;
+    r.myPkg = pkg;
+    r.relay.publish(roomTopic(), { t: 'accept', from: r.uid, name: state.name, side: r.side, pkg: pkg });
+    addMsg('rm', 'sys', 'Tu valides : ' + S.issues.map(function (is) { return optLabel(is.id, pkg[is.id]); }).join(' · ') + '. En attente de l\'autre camp.');
+    checkAgreement();
+  }
+
+  function samePkg(a, b) {
+    return a && b && S.issues.every(function (is) { return Number(a[is.id]) === Number(b[is.id]); });
+  }
+
+  function checkAgreement() {
+    const r = state.room;
+    if (!r || !r.myAccept || !r.peerAccept) return;
+    if (!samePkg(r.myAccept, r.peerAccept)) {
+      addMsg('rm', 'sys', 'Les deux validations ne portent pas sur le même paquet : remettez-vous d\'accord sur les chiffres.');
+      r.myAccept = null;
+      return;
+    }
+    finishDuel(r.myAccept);
+  }
+
+  function finishDuel(pkg) {
+    const r = state.room;
+    const me = scoreOf(r.side, pkg);
+    const theirSide = r.side === 'buyer' ? 'seller' : 'buyer';
+    const them = scoreOf(theirSide, pkg);
+    const eff = E.jointEfficiency(S, scoreOf('buyer', pkg), scoreOf('seller', pkg));
+    r.myResult = { t: 'result', from: r.uid, name: state.name, room: r.code, side: r.side, pkg: pkg, score: me };
+    r.relay.publish(roomTopic(), r.myResult);
+    r.relay.publish(classTopic(), { t: 'result', room: r.code, name: state.name, side: r.side, pkg: pkg, score: me, buyer: scoreOf('buyer', pkg), seller: scoreOf('seller', pkg), eff: eff });
+    renderDebrief2(pkg, me, them, eff);
+  }
+
+  function renderDebrief2(pkg, me, them, eff) {
+    const r = state.room;
+    $('d2-title').textContent = me >= S.seuils[r.side] ? 'Accord signé au-dessus de ton seuil' : 'Accord signé sous ton seuil';
+    $('d2-me').textContent = me;
+    $('d2-them').textContent = them;
+    $('d2-eff').textContent = eff + ' %';
+    $('d2-pkg').innerHTML = offerChips(pkg);
+    $('d2-bar').style.width = eff + '%';
+    $('d2-efftext').textContent = 'À deux, vous avez créé ' + (scoreOf('buyer', pkg) + scoreOf('seller', pkg)) + ' points sur ' + E.jointMax(S) +
+      ' possibles (' + eff + ' %). Le maximum s\'obtient en échangeant sur les sujets où vos priorités ne sont pas les mêmes.';
+    const lessons = [];
+    if (me >= S.seuils[r.side]) lessons.push('Ton score de ' + me + ' points dépasse ton seuil de ' + S.seuils[r.side] + ' : ce paquet est signable pour ton camp.');
+    else lessons.push('Ton score de ' + me + ' points est sous ton seuil de ' + S.seuils[r.side] + ' : dans la vraie vie, tu ne signes pas.');
+    if (eff >= 85) lessons.push('Vous avez trouvé un accord proche de l\'optimum : vous avez troqué, pas seulement partagé.');
+    else if (eff >= 70) lessons.push('Il restait de la valeur sur la table : un ou deux trocs de plus sur les sujets secondaires l\'auraient libérée.');
+    else lessons.push('Beaucoup de valeur est restée sur la table : l\'accord ressemble à un partage, pas à un échange.');
+    if (state.trainingPkg) lessons.push('Ton entraînement seul t\'avait donné ' + scoreOf('buyer', state.finalPkg) + ' points ; compare les deux approches.');
+    $('d2-lessons').innerHTML = lessons.map(function (t, i) {
+      return '<div class="fb"><span class="n">' + (i + 1) + '</span><span>' + esc(t) + '</span></div>';
+    }).join('');
+    show('v-debrief2');
+  }
+
+  function leaveRoom() {
+    if (state.room && state.room.relay) {
+      state.room.relay.publish(roomTopic(), { t: 'bye', from: state.room.uid, name: state.name });
+      setTimeout(function () { state.room.relay.close(); }, 200);
+    }
+    state.room = null;
+    setStatus('', 'hors ligne');
+    show('v-home');
+  }
+
+  /* ---------- enseignant ---------- */
+
+  let teacherRelay = null;
+
+  function startTeacher() {
+    const code = ($('inp-class').value || '').trim() || 'esce-cmde-2027';
+    store.set('classCode', code);
+    if (teacherRelay) { teacherRelay.close(); teacherRelay = null; }
+    $('t-body').innerHTML = '<p class="muted">Connexion au tableau…</p>';
+    state.results = {};
+    teacherRelay = T.createRelay({
+      url: T.BROKER,
+      onStatus: function (s) {
+        setStatus(s === 'online' ? 'on' : (s === 'offline' ? 'off' : 'wait'), s === 'online' ? 'tableau connecté' : 'connexion…');
+      },
+      onMessage: function (topic, payload) {
+        let m;
+        try { m = JSON.parse(payload); } catch (e) { return; }
+        if (m.t === 'result') { state.results[m.room] = m; renderTeacher(); }
+      }
+    });
+    teacherRelay.subscribe('nego/' + code);
+    setTimeout(renderTeacher, 1200);
+  }
+
+  function renderTeacher() {
+    const rows = Object.keys(state.results).sort().map(function (k) { return state.results[k]; });
+    if (!rows.length) {
+      $('t-body').innerHTML = '<p class="muted">Aucun duel terminé pour l\'instant sur le code <b>' + esc(classCode()) + '</b>. Le tableau se remplit dès qu\'un binôme valide le même paquet.</p>';
+      return;
+    }
+    let html = '<table class="res"><tr><th>Salle</th><th>Dernier côté</th><th>Paquet</th><th>Acheteur</th><th>Vendeur</th><th>Valeur créée</th></tr>';
+    rows.forEach(function (r) {
+      const pkg = S.issues.map(function (is) { return optLabel(is.id, r.pkg[is.id]); }).join(' · ');
+      html += '<tr><td><b>' + esc(r.room) + '</b></td><td>' + esc(r.name || '') + '</td><td>' + esc(pkg) + '</td><td class="num">' +
+        r.buyer + '</td><td class="num">' + r.seller + '</td><td>' + r.eff + ' %</td></tr>';
+    });
+    html += '</table><p class="muted" style="margin-top:10px">' + rows.length + ' duel(s) terminé(s). Le maximum de valeur créée est de ' + E.jointMax(S) + ' points.</p>';
+    $('t-body').innerHTML = html;
+  }
+
+  function testRelay() {
+    $('t-body').innerHTML = '<p class="muted">Test en cours…</p>';
+    const probe = T.createRelay({
+      url: T.BROKER,
+      onStatus: function (s) {
+        if (s === 'online') {
+          $('t-body').innerHTML = '<div class="note blue"><b>Connexion OK.</b> Le relais répond : les duels fonctionneront sur ce réseau. Si un élève est bloqué, son établissement filtre peut-être les WebSockets.</div>';
+          setTimeout(function () { probe.close(); }, 500);
+        } else if (s === 'offline') {
+          $('t-body').innerHTML = '<div class="note"><b>Connexion impossible.</b> Le relais ne répond pas depuis ce navigateur. Vérifie le réseau, puis réessaie ; sinon, l\'entraînement contre le bot fonctionne sans connexion.</div>';
+        }
+      },
+      onMessage: function () {}
+    });
+    setTimeout(function () {
+      if (!probe.isOnline()) {
+        $('t-body').innerHTML = '<div class="note"><b>Pas de réponse après 8 secondes.</b> Le réseau bloque probablement les WebSockets. L\'entraînement contre le bot reste disponible hors connexion.</div>';
+      }
+      probe.close();
+    }, 8000);
+  }
+
+  let booted = false;
+  function boot() { if (booted) return; booted = true; init(); }
+  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState !== 'loading') boot();
+})();
+</script>
+</body>
+</html>
