@@ -1636,6 +1636,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       onMessage: onRoomMessage
     });
     state.room.relay = relay;
+    if (window.NEGO_DEBUG) { window.NEGO_DEBUG.relay = relay; window.NEGO_DEBUG.room = state.room; window.NEGO_DEBUG.topic = roomTopic(); }
     relay.subscribe(roomTopic());
     relay.subscribe(classTopic());
     setTimeout(function () {
@@ -1654,6 +1655,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
   function onRoomMessage(topic, payload) {
     let m;
     try { m = JSON.parse(payload); } catch (e) { return; }
+    if (window.NEGO_DEBUG) { window.NEGO_DEBUG.log.push({ topic: topic, m: m }); }
     if (!state.room) return;
 
     if (topic === classTopic()) {
@@ -1897,6 +1899,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 
   let booted = false;
   function boot() { if (booted) return; booted = true; init(); }
+  window.NEGO_DEBUG = { log: [], relay: null, room: null, topic: null, app: true };
   document.addEventListener('DOMContentLoaded', boot);
   if (document.readyState !== 'loading') boot();
 })();
