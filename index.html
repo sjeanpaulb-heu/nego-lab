@@ -1612,7 +1612,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     const cc = ($('inp-class2').value || '').trim();
     if (cc) store.set('classCode', cc);
     state.room = {
-      code: code, uid: uid, side: state.side, peer: null, peerPkg: null,
+      code: code, uid: uid, pid: 'p' + Math.random().toString(36).slice(2, 9), side: state.side, peer: null, peerPkg: null,
       myPkg: Object.assign({}, S.statuQuo), myAccept: null, peerAccept: null,
       pushes: {}, log: [], advice: null, relay: null, peerResult: null, myResult: null
     };
@@ -1643,11 +1643,11 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         addMsg('rm', 'sys', 'Connexion impossible pour l\'instant. Vérifie le réseau : l\'entraînement contre le bot fonctionne sans connexion.');
       }
     }, 12000);
-    const hello = { t: 'hello', from: uid, name: state.name, side: state.side };
+    const hello = { t: 'hello', from: uid, pid: state.room.pid, name: state.name, side: state.side };
     setTimeout(function () { relay.publish(roomTopic(), hello); }, 900);
     setTimeout(function () { relay.publish(roomTopic(), hello); }, 3200);
     setTimeout(function () {
-      relay.publish(classTopic(), { t: 'presence', from: uid, name: state.name, room: code, side: state.side });
+      relay.publish(classTopic(), { t: 'presence', from: uid, pid: state.room.pid, name: state.name, room: code, side: state.side });
     }, 1400);
   }
 
@@ -1664,20 +1664,21 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       return;
     }
 
-    if (m.from === state.room.uid) return; // le broker renvoie mes propres messages
+    if (m.pid && m.pid === state.room.pid) return; // le broker renvoie mes propres messages
 
     const r = state.room;
     if (m.t === 'hello') {
-      if (r.peer && r.peer.from === m.from) return;
-      r.peer = { from: m.from, name: m.name || 'Camarade', side: m.side };
+      const peerId = m.pid || m.from;
+      if (r.peer && r.peer.id === peerId) return;
+      r.peer = { id: peerId, name: m.name || 'Camarade', side: m.side };
       $('rm-who').textContent = m.name || 'Camarade';
       $('rm-avatar').textContent = (m.name || '?').slice(0, 1).toUpperCase();
       $('rm-sub').textContent = 'salle ' + r.code + ' · ' + (m.side === 'buyer' ? 'acheteur' : 'vendeur');
       addMsg('rm', 'sys', (m.name || 'Camarade') + ' a rejoint la salle.');
       r.greeted = r.greeted || {};
-      if (!r.greeted[m.from]) {
-        r.greeted[m.from] = 1;
-        r.relay.publish(roomTopic(), { t: 'hello', from: r.uid, name: state.name, side: r.side });
+      if (!r.greeted[peerId]) {
+        r.greeted[peerId] = 1;
+        r.relay.publish(roomTopic(), { t: 'hello', from: r.uid, pid: r.pid, name: state.name, side: r.side });
       }
       if (m.side === r.side) {
         addMsg('rm', 'sys', 'Attention : vous avez choisi le même rôle. L\'un de vous doit quitter et reprendre l\'autre rôle.');
@@ -1740,7 +1741,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     r.log.push({ who: state.name || 'moi', text: text, offer: offer });
     if (offer) { r.myPkg = offer; renderRoomSide(); }
     $('rm-input').value = '';
-    r.relay.publish(roomTopic(), { t: 'msg', from: r.uid, name: state.name, side: r.side, text: text, offer: offer });
+    r.relay.publish(roomTopic(), { t: 'msg', from: r.uid, pid: r.pid, name: state.name, side: r.side, text: text, offer: offer });
   }
 
   function refreshCoach() {
@@ -1766,7 +1767,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     const pkg = readSelects('rm');
     r.myAccept = pkg;
     r.myPkg = pkg;
-    r.relay.publish(roomTopic(), { t: 'accept', from: r.uid, name: state.name, side: r.side, pkg: pkg });
+    r.relay.publish(roomTopic(), { t: 'accept', from: r.uid, pid: r.pid, name: state.name, side: r.side, pkg: pkg });
     addMsg('rm', 'sys', 'Tu valides : ' + S.issues.map(function (is) { return optLabel(is.id, pkg[is.id]); }).join(' · ') + '. En attente de l\'autre camp.');
     checkAgreement();
   }
@@ -1792,9 +1793,9 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     const theirSide = r.side === 'buyer' ? 'seller' : 'buyer';
     const them = scoreOf(theirSide, pkg);
     const eff = E.jointEfficiency(S, scoreOf('buyer', pkg), scoreOf('seller', pkg));
-    r.myResult = { t: 'result', from: r.uid, name: state.name, room: r.code, side: r.side, pkg: pkg, score: me };
+    r.myResult = { t: 'result', from: r.uid, pid: r.pid, name: state.name, room: r.code, side: r.side, pkg: pkg, score: me };
     r.relay.publish(roomTopic(), r.myResult);
-    r.relay.publish(classTopic(), { t: 'result', room: r.code, name: state.name, side: r.side, pkg: pkg, score: me, buyer: scoreOf('buyer', pkg), seller: scoreOf('seller', pkg), eff: eff });
+    r.relay.publish(classTopic(), { t: 'result', room: r.code, pid: r.pid, name: state.name, side: r.side, pkg: pkg, score: me, buyer: scoreOf('buyer', pkg), seller: scoreOf('seller', pkg), eff: eff });
     renderDebrief2(pkg, me, them, eff);
   }
 
@@ -1823,7 +1824,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 
   function leaveRoom() {
     if (state.room && state.room.relay) {
-      state.room.relay.publish(roomTopic(), { t: 'bye', from: state.room.uid, name: state.name });
+      state.room.relay.publish(roomTopic(), { t: 'bye', from: state.room.uid, pid: state.room.pid, name: state.name });
       setTimeout(function () { state.room.relay.close(); }, 200);
     }
     state.room = null;
