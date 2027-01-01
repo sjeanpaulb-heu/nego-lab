@@ -238,6 +238,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         <div class="card">
           <div id="brief-text"></div>
           <div class="note blue" id="brief-seuil"></div>
+          <div class="note" id="brief-sources" style="margin-top:12px"></div>
         </div>
         <div class="card">
           <h2>Ta grille de points</h2>
@@ -317,6 +318,13 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
           <h2>Ta négociation, relue</h2>
           <div id="d1-feedback"></div>
         </div>
+        <div class="card" id="d1-real-card">
+          <h2>Ce qui s'est vraiment passé</h2>
+          <p class="muted" id="d1-real"></p>
+          <div id="d1-sources" class="muted" style="font-size:12.5px"></div>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
         <div class="card">
           <h2>Et maintenant</h2>
           <p class="muted">Le duel reprend le même contrat, mais l'autre camp est un camarade. Le bot passe de l'autre côté de la table : il devient ton partenaire et te souffle les coups.</p>
@@ -488,39 +496,50 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
   </main>
 </div>
 
-<script>/* Scenario data — Ferrum x Nordica, contrat 2027.
-   Toute la langue et tous les chiffres vivent ici pour pouvoir passer en anglais
-   en remplacant ce seul fichier. */
+<script>/* Scénario actif — Tesco × Unilever, octobre 2016 (« Marmitegate »).
+   Cas réel, documenté et cité (voir SCENARIO.sources). La négociatrice Unilever
+   est un personnage fictif : ses répliques sont une reconstitution.
+   Le scénario fictif précédent (Ferrum × Nordica) est conservé dans
+   src/scenario-ferrum.js et dans l'historique Git du dépôt. */
 (function (root) {
   const SCENARIO = {
-    id: 'ferrum',
-    titre: 'Ferrum × Nordica',
-    sousTitre: 'Renouvellement du contrat 2027 · structures métalliques',
-    monRole: 'Acheteur·se — Nordica Maison',
-    autreRole: 'Nadia Berthier — Directrice commerciale, Ferrum',
-    autreNom: 'Nadia Berthier',
-    monNom: 'Nordica Maison',
+    id: 'tesco-unilever-2016',
+    titre: 'Tesco × Unilever',
+    sousTitre: 'Octobre 2016 · la hausse de 10 % après la chute de la livre',
+    monRole: 'Directeur·rice commercial des achats — Tesco',
+    autreRole: 'Comptes clés — Unilever (personnage fictif)',
+    autreNom: 'Camille Vasseur',
+    monNom: 'Tesco',
 
     brief: [
-      "Nordica Maison, 40 magasins de mobilier design, renouvelle son contrat annuel avec Ferrum, qui fournit les structures métalliques de la collection Atelier. 12 000 unités pour 2027.",
-      "Ferrum ouvre la discussion avec une hausse : 50 € l'unité (contre 46 € en 2026), un paiement à 30 jours et des livraisons à 8 semaines. L'acier a pris 11 % et Ferrum veut répercuter.",
-      "Trois sujets sont sur la table : le prix unitaire, le délai de paiement et le délai de livraison. Vous n'avez pas d'autre fournisseur qualifié avant juin : votre solution de repli coûte 45 € mais impose 60 jours de paiement et 6 semaines de délai, avec une remise en route à votre charge."
+      "Royaume-Uni, octobre 2016. Depuis le vote du 23 juin, la livre a perdu environ 16 % face à l'euro et 19 % face au dollar. Unilever, premier fabricant agroalimentaire du pays, répercute ses coûts d'importation : elle demande une hausse d'environ 10 % sur l'ensemble de ses marques — Marmite, Persil, Hellmann's, Ben & Jerry's, PG Tips.",
+      "Tesco, première enseigne du pays, refuse une hausse générale et a retiré mardi les produits Unilever de son site. Les livraisons sont suspendues. Tesco a une à deux semaines de stock, et les deux actions ont perdu près de 3 % en Bourse jeudi. Dave Lewis, le patron de Tesco, a travaillé vingt-sept ans chez Unilever : les deux camps se connaissent par cœur.",
+      "Trois sujets sont sur la table : la hausse de prix, le délai de paiement et le délai de réapprovisionnement. Asda, de son côté, annonce avoir déjà trouvé un accord avec Unilever."
     ],
 
-    seuilTexte: "En dessous de 55 points sur votre grille, votre direction refuse de signer : vous préférez aller voir ailleurs.",
+    seuilTexte: "En dessous de 55 points, votre comité commercial refuse : vous préférez retirer les marques et vous réapprovisionner ailleurs. La presse vous présente déjà en défenseur du pouvoir d'achat.",
+
+    sources: [
+      { label: 'BBC News, « Tesco and Unilever end price dispute », 13 octobre 2016', url: 'https://www.bbc.co.uk/news/business-37650234', note: 'Hausse demandée d\'environ 10 %, retrait des produits, Unilever a dû céder du terrain, Asda a négocié de son côté.' },
+      { label: 'The Guardian, « Tesco and Unilever settle Marmite dispute », 13 octobre 2016', url: 'https://www.theguardian.com/business/2016/oct/13/tesco-unilever-resolve-marmite-dispute-price-supermarket', note: 'Livraisons suspendues, actions en baisse d\'environ 3 %, marques présentes dans 98 % des foyers, Dave Lewis ancien d\'Unilever.' },
+      { label: 'Reuters, « Tesco, Unilever settle prices row after pound\'s Brexit dive », 13 octobre 2016', url: 'https://www.reuters.com/article/business/tesco-unilever-settle-prices-row-after-pound-s-brexit-dive-idUSKCN12D0HS/', note: 'Contexte de change et règlement du litige.' }
+    ],
+
+    outcome: "Le litige s'est réglé le jeudi 13 octobre 2016 en fin d'après-midi. Unilever a annoncé que la situation était « résolue » ; Tesco s'est déclaré satisfait. Aucun détail n'a été publié, mais la BBC indique qu'Unilever a dû céder du terrain. Les produits sont revenus en quelques jours. Les négociations suivantes, avec d'autres fournisseurs, sont restées privées.",
 
     issues: [
       {
         id: 'prix',
-        label: 'Prix unitaire',
-        court: 'Prix',
-        aide: 'Prix par structure, pour 12 000 unités.',
+        label: 'Hausse de prix',
+        court: 'Hausse',
+        aide: 'Hausse appliquée au tarif d\'achat des marques Unilever.',
+        parse: { kind: 'percent', min: 0, max: 12 },
         options: [
-          { v: 42, label: '42 €', buyer: 60, seller: 0 },
-          { v: 44, label: '44 €', buyer: 45, seller: 10 },
-          { v: 46, label: '46 €', buyer: 30, seller: 22 },
-          { v: 48, label: '48 €', buyer: 15, seller: 35 },
-          { v: 50, label: '50 €', buyer: 0, seller: 50 }
+          { v: 0, label: '0 %', buyer: 60, seller: 0 },
+          { v: 2, label: '+2 %', buyer: 45, seller: 10 },
+          { v: 5, label: '+5 %', buyer: 30, seller: 22 },
+          { v: 8, label: '+8 %', buyer: 15, seller: 35 },
+          { v: 10, label: '+10 %', buyer: 0, seller: 50 }
         ]
       },
       {
@@ -528,6 +547,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         label: 'Délai de paiement',
         court: 'Paiement',
         aide: 'Nombre de jours avant règlement des factures.',
+        parse: { kind: 'days', min: 20, max: 120 },
         options: [
           { v: 90, label: '90 jours', buyer: 10, seller: 0 },
           { v: 60, label: '60 jours', buyer: 8, seller: 12 },
@@ -537,70 +557,69 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       },
       {
         id: 'livraison',
-        label: 'Délai de livraison',
-        court: 'Livraison',
-        aide: 'Délai entre la commande et la réception.',
+        label: 'Délai de réapprovisionnement',
+        court: 'Réappro',
+        aide: 'Délai entre la commande et la mise en rayon.',
+        parse: { kind: 'weeks', min: 1, max: 6 },
         options: [
-          { v: 3, label: '3 semaines', buyer: 30, seller: 0 },
-          { v: 4, label: '4 semaines', buyer: 22, seller: 5 },
-          { v: 6, label: '6 semaines', buyer: 10, seller: 12 },
-          { v: 8, label: '8 semaines', buyer: 0, seller: 20 }
+          { v: 1, label: '1 semaine', buyer: 30, seller: 0 },
+          { v: 2, label: '2 semaines', buyer: 22, seller: 5 },
+          { v: 3, label: '3 semaines', buyer: 10, seller: 12 },
+          { v: 4, label: '4 semaines', buyer: 0, seller: 20 }
         ]
       }
     ],
 
     seuils: { buyer: 55, seller: 35 },
 
-    // Solution de repli de chaque camp (BATNA), en points sur sa propre grille
-    batna: { buyer: 48, seller: 35 },
+    batnaTexte: "Ton alternative : retirer les marques et te réapprovisionner ailleurs, en perdant des ventes et en payant le référencement d'un nouveau fournisseur.", 
+    batna: { buyer: 50, seller: 35 },
 
-    // Contrat 2026, point de depart implicite des deux cotes
-    statuQuo: { prix: 46, paiement: 30, livraison: 8 },
+    // contrat en cours : 0 % de hausse, 45 jours, 3 semaines
+    statuQuo: { prix: 0, paiement: 45, livraison: 3 },
 
     maxEchanges: 12,
 
-    // ---- banque de reponses du bot (round 1) -------------------------------
     bot: {
-      nom: 'Nadia Berthier',
-      ouverture: "Bonjour, merci d'être disponible. Je vais être directe : l'acier a pris 11 % cette année et l'énergie 18 %. Notre proposition, c'est 50 € l'unité, paiement à 30 jours, livraison à 8 semaines. C'est ce qui nous permet de tenir la qualité que vous connaissez.",
+      nom: 'Camille Vasseur',
+      ouverture: "Bonjour, merci de me recevoir. Je vais droit au but : la livre a perdu 16 % face à l'euro depuis juin, nos coûts d'importation ont explosé. Nous demandons 10 % sur l'ensemble des marques, un paiement à 30 jours et des livraisons à 4 semaines. Sans ça, nous ne tenons pas nos marges.",
       seuilAccept: [80, 74, 68, 62, 56, 50, 45, 40, 38, 36, 36, 36],
       echelle: [
-        { prix: 50, paiement: 30, livraison: 8 },
-        { prix: 48, paiement: 30, livraison: 8 },
-        { prix: 48, paiement: 45, livraison: 8 },
-        { prix: 46, paiement: 45, livraison: 8 },
-        { prix: 46, paiement: 45, livraison: 6 },
-        { prix: 44, paiement: 45, livraison: 6 },
-        { prix: 44, paiement: 45, livraison: 4 }
+        { prix: 10, paiement: 30, livraison: 4 },
+        { prix: 8, paiement: 30, livraison: 4 },
+        { prix: 8, paiement: 45, livraison: 4 },
+        { prix: 5, paiement: 45, livraison: 4 },
+        { prix: 5, paiement: 45, livraison: 3 },
+        { prix: 2, paiement: 45, livraison: 3 },
+        { prix: 2, paiement: 45, livraison: 2 }
       ],
       questions: {
-        hausse: "L'acier a pris 11 % et l'énergie 18 %. Sur 12 000 unités, si j'absorbe tout, je travaille à perte. Je peux en absorber une partie, pas la totalité.",
-        marge: "Je ne commente pas mes marges. Ce que je peux vous dire, c'est qu'à 42 € je n'ai pas de quoi payer l'atelier.",
-        volume: "12 000 unités, c'est un beau volume et il est déjà dans mon prix. Pour aller plus loin, il faudrait un engagement pluriannuel.",
-        concurrent: "Vous pouvez aller voir ailleurs, c'est votre droit. Revenir chez un nouveau fournisseur en pleine saison, avec les contrôles qualité à refaire, ça a un coût pour vous aussi.",
-        livraison: "Aujourd'hui nous livrons en 8 semaines. En dessous de 6, il faut bloquer de la capacité à l'avance, et cette capacité, je la paie.",
-        paiement: "30 jours, c'est ce que j'ai avec tous mes clients. À 90 jours, c'est moi qui finance votre stock.",
-        qualite: "Nos structures sont certifiées et aucune n'a été retournée cette année. C'est aussi ça que vous achetez.",
-        duree: "Je peux m'engager sur 12 mois. Au-delà, je ne sais pas ce que fera l'acier.",
-        autreClient: "J'ai d'autres clients, oui. Mais aucun ne me demande 42 € et 90 jours en même temps.",
-        defaut: "Bonne question. Ce que je peux vous dire, c'est que tout est négociable si l'ensemble tient debout."
+        hausse: "La livre a perdu 16 % face à l'euro et 19 % face au dollar depuis juin. Nos matières premières et nos emballages s'achètent en euros. Sur des marques à 2 % de marge nette, 10 % de coûts en plus, ça ne passe pas.",
+        marge: "Je ne commente pas nos marges. Ce que je peux vous dire, c'est que 10 % de hausse, c'est ce qu'il nous faut pour ne pas vendre à perte.",
+        volume: "Tesco est notre premier client au Royaume-Uni, et nos marques sont dans 98 % des foyers britanniques. Ce volume compte pour nous, mais il ne nous permet pas d'absorber la livre.",
+        concurrent: "Asda a déjà trouvé un accord avec nous, vous le savez. Vous êtes le dernier à bloquer.",
+        livraison: "Aujourd'hui nous livrons en 4 semaines. En dessous de 3, il faut bloquer des lignes de production à l'avance, et je ne peux pas le promettre sur douze mois.",
+        paiement: "30 jours, c'est notre standard. À 90 jours, c'est nous qui finançons votre trésorerie, et ce n'est pas le sujet.",
+        qualite: "Nos marques font venir le client. Si Marmite n'est plus en rayon, ce n'est pas Unilever que le client blame, c'est Tesco.",
+        duree: "Je peux m'engager sur douze mois. Au-delà, avec la livre qui bouge, personne ne peut signer.",
+        autreClient: "Oui, d'autres enseignes. Mais aucune ne nous demande 0 % de hausse et 90 jours de paiement en même temps.",
+        defaut: "Bonne question. Tout est négociable si l'ensemble tient debout pour nous."
       },
       relances: [
         "Alors, où est-ce que vous voulez aller ?",
-        "Qu'est-ce qui compte le plus pour vous : le prix, la trésorerie ou les délais ?",
+        "Qu'est-ce qui compte le plus pour vous : le prix en rayon, la trésorerie ou la disponibilité ?",
         "Dites-moi ce que vous avez en tête, on avance plus vite.",
-        "Je vous écoute, mais il faut que ce soit crédible pour mon atelier."
+        "Je vous écoute, mais il faut que ce soit tenable pour nos usines."
       ]
     },
 
-    // ---- phrases de feedback --------------------------------------------
     feedback: {
       conditionnel: "Conditionnel de troc (« si… alors… ») : c'est le réflexe qui fait bouger une négociation.",
       question: "Tu as posé des questions : tu as cherché à comprendre l'autre camp, pas seulement à pousser ton prix.",
       aucuneQuestion: "Tu n'as posé aucune question. Une négociation sans question, c'est un rapport de force, pas une négociation.",
       concessionGratuite: "Tu as cédé au moins une fois sans rien demander en retour (concession unilatérale).",
       ancrage: "Tu as ouvert la discussion : l'ancre de départ influence tout le reste.",
-      matiere: "Tu as parlé de la matière, du volume, du coût : tu as traité l'objectif, pas seulement le chiffre."
+      matiere: "Tu as parlé de la livre, des coûts d'importation, du volume : tu as traité l'objectif, pas seulement le pourcentage."
     }
   };
 
@@ -703,43 +722,51 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
   function parseOffer(text, scn) {
     const t = normalise(text);
     const out = {};
-    let m;
+    const verbRe = /(propose|proposer|peux|pourrais|offre|d'accord|accepte|je vous donne|on fait|disons)/;
 
-    // prix : nombre suivi de € / euros
-    const priceRe = /(\d{2}(?:[.,]\d{1,2})?)\s*(?:€|euros?|eur\b)/g;
-    let cand = [];
-    while ((m = priceRe.exec(t))) {
-      const v = parseFloat(m[1].replace(',', '.'));
-      if (v >= 40 && v <= 52) cand.push(v);
-    }
-    if (!cand.length) {
-      const bare = /(?:prix|à|a)\s*(?:de\s*)?(\d{2})(?!\s*(?:jours?|semaines?|000))/g;
-      while ((m = bare.exec(t))) {
-        const v = parseFloat(m[1]);
-        if (v >= 40 && v <= 52) cand.push(v);
+    scn.issues.forEach(function (is) {
+      const p = is.parse || { kind: 'money', min: 0, max: 9999 };
+      let re;
+      if (p.kind === 'percent') re = /(\d{1,2}(?:[.,]\d+)?)\s*(?:%|pour\s?cent)/g;
+      else if (p.kind === 'money') re = /(\d{2,4}(?:[.,]\d+)?)\s*(?:€|euros?|eur\b)/g;
+      else if (p.kind === 'days') re = /(\d{1,3})\s*(?:jours?|j\b)/g;
+      else if (p.kind === 'weeks') re = /(\d{1,2})\s*(?:semaines?|sem\b)/g;
+      if (!re) return;
+
+      const cands = [];
+      let m;
+      while ((m = re.exec(t))) {
+        const v = parseFloat(m[1].replace(',', '.'));
+        if (v >= p.min && v <= p.max) cands.push({ v: v, i: m.index });
       }
-    }
-    if (cand.length) out.prix = snap(issueMap(scn).prix, cand[cand.length - 1]);
+      if (!cands.length && p.kind === 'percent') {
+        const re2 = /(?:hausse|augmentation|\+)\s*(?:de\s*)?(\d{1,2}(?:[.,]\d+)?)/g;
+        while ((m = re2.exec(t))) {
+          const v = parseFloat(m[1].replace(',', '.'));
+          if (v >= p.min && v <= p.max) cands.push({ v: v, i: m.index });
+        }
+      }
+      if (!cands.length) return;
 
-    // paiement : nombre suivi de jours
-    const payRe = /(\d{1,3})\s*(?:jours?|j\b)/g;
-    let pays = [];
-    while ((m = payRe.exec(t))) {
-      const v = parseFloat(m[1]);
-      if (v >= 20 && v <= 120) pays.push(v);
-    }
-    if (pays.length) out.paiement = snap(issueMap(scn).paiement, pays[0]);
-
-    // livraison : nombre suivi de semaines
-    const leadRe = /(\d{1,2})\s*(?:semaines?|sem\b)/g;
-    let leads = [];
-    while ((m = leadRe.exec(t))) {
-      const v = parseFloat(m[1]);
-      if (v >= 1 && v <= 14) leads.push(v);
-    }
-    if (leads.length) out.livraison = snap(issueMap(scn).livraison, leads[0]);
-
+      let verb = null, vm;
+      const vre = new RegExp(verbRe.source, 'g');
+      while ((vm = vre.exec(t))) { verb = vm; }
+      let chosen = cands[0];
+      if (verb) {
+        const after = cands.filter(function (c) { return c.i > verb.index; });
+        if (after.length) chosen = after[0];
+      }
+      out[is.id] = snap(is, chosen.v);
+    });
     return out;
+  }
+
+  function middlePackage(scn) {
+    const pkg = {};
+    scn.issues.forEach(function (is) {
+      pkg[is.id] = is.options[Math.floor((is.options.length - 1) / 2)].v;
+    });
+    return pkg;
   }
 
   function classify(text) {
@@ -1011,10 +1038,12 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         return o.label + ' sur ' + is.label.toLowerCase();
       });
       out.titre = 'Ta contre-proposition';
-      out.conseil = 'Leur offre te donne ' + peerScore + ' points, il t\'en manque ' + (seuil - peerScore) + '. En gardant leur ' +
-        pushedOpt.label + ' sur ' + pushed.label.toLowerCase() +
-        (changed.length ? ' et en demandant ' + changed.join(' et ') : '') +
-        ', tu arrives à ' + targetScore + ' points.';
+      out.conseil = 'Leur offre te donne ' + peerScore + ' points, il t\'en manque ' + (seuil - peerScore) + '. ' +
+        (alsoPushed
+          ? 'Il faut aussi bouger sur ' + pushed.label.toLowerCase() + ' : avec ' + changed.join(' et ') + ', tu arrives à ' + targetScore + ' points.'
+          : 'En gardant leur ' + pushedOpt.label + ' sur ' + pushed.label.toLowerCase() +
+            (changed.length ? ' et en demandant ' + changed.join(' et ') : '') +
+            ', tu arrives à ' + targetScore + ' points.');
       out.offre = target;
       out.phrase = (changed.length && !alsoPushed)
         ? 'Je reprends votre ' + pushedOpt.label + ' sur ' + pushed.label.toLowerCase() + ', mais il me faut ' + changed.join(' et ') + '.'
@@ -1130,6 +1159,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     botTurn: botTurn,
     coachAdvice: coachAdvice,
     languageFeedback: languageFeedback,
+    middlePackage: middlePackage,
     fmt: fmt,
     issueMap: issueMap,
     optionPoints: optionPoints
@@ -1464,8 +1494,13 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     $('brief-threshold').textContent = S.seuils.buyer;
     $('brief-role').textContent = mode === 'train' ? S.monRole : 'choisi à l\'entrée de la salle';
     $('brief-sheet').innerHTML = sheetHTML('buyer', S.statuQuo) +
-      '<p class="muted" style="margin-top:10px">Le contrat 2026 (46 € · 30 jours · 8 semaines) te donne déjà ' +
+      '<p class="muted" style="margin-top:10px">Le contrat en cours (' + offerText(S.statuQuo) + ') te donne déjà ' +
       scoreOf('buyer', S.statuQuo) + ' points.</p>';
+    if (S.sources && S.sources.length) {
+      $('brief-sources').innerHTML = '<b>Cas réel, sources citées.</b><br>' + S.sources.map(function (s) {
+        return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a> — ' + esc(s.note);
+      }).join('<br>') + '<br><span style="opacity:.85">La négociatrice Unilever est un personnage fictif : ses répliques sont une reconstitution, les faits et les chiffres sont ceux des sources.</span>';
+    }
     $('brief-start').textContent = mode === 'train' ? 'Commencer l\'entraînement' : 'Choisir une salle';
     show('v-brief');
   }
@@ -1560,14 +1595,14 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 
     let effText;
     if (!pkg) {
-      effText = 'Tu repars avec ton alternative : 45 € chez un autre fournisseur, 60 jours, 6 semaines. Elle vaut ' + batna +
+      effText = (S.batnaTexte || 'Tu repars avec ton alternative.') + ' Elle vaut ' + batna +
         ' points sur ta grille, soit ' + (batna >= S.seuils.buyer ? 'au-dessus' : 'sous') + ' ton seuil de ' + S.seuils.buyer + '.';
     } else if (!signed) {
       effText = 'Ce paquet te donne ' + me + ' points, sous ton seuil de ' + S.seuils.buyer + '. Ta direction refuse : ton score retenu est celui de ton alternative (' + batna + ').';
     } else {
       effText = 'Vous avez créé ' + (me + them) + ' points sur les ' + E.jointMax(S) + ' possibles, soit ' + eff +
-        ' % de la valeur maximale. Un accord à 46 € · 60 jours · 6 semaines n\'aurait créé que ' +
-        (E.points(S, 'buyer', { prix: 46, paiement: 60, livraison: 6 }).total + E.points(S, 'seller', { prix: 46, paiement: 60, livraison: 6 }).total) + ' points.';
+        ' % de la valeur maximale. Un partage au milieu (' + offerText(E.middlePackage(S)) + ') n\'aurait créé que ' +
+        (E.points(S, 'buyer', E.middlePackage(S)).total + E.points(S, 'seller', E.middlePackage(S)).total) + ' points.';
     }
     $('d1-efftext').textContent = effText;
 
@@ -1576,6 +1611,14 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       ? fb.map(function (t, i) { return '<div class="fb"><span class="n">' + (i + 1) + '</span><span>' + esc(t) + '</span></div>'; }).join('')
       : '<p class="muted">Pas assez d\'échanges pour analyser ta tactique.</p>';
 
+    if (S.outcome) {
+      $('d1-real').textContent = S.outcome;
+      $('d1-sources').innerHTML = (S.sources || []).map(function (s) {
+        return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a>';
+      }).join(' · ');
+    } else {
+      $('d1-real-card').style.display = 'none';
+    }
     state.finalPkg = pkg;
     state.trainingPkg = pkg;
     show('v-debrief1');
@@ -1733,9 +1776,9 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     const t = (m.text || '').toLowerCase();
     const r = state.room;
     ['prix', 'paiement', 'livraison'].forEach(function (k) {
-      const words = k === 'prix' ? ['prix', '€', 'tarif', 'cher'] :
-        k === 'paiement' ? ['jour', 'paiement', 'trésorerie', 'payer'] :
-        ['semaine', 'livraison', 'délai', 'delai'];
+      const words = k === 'prix' ? ['prix', 'tarif', 'cher', '%', 'hausse'] :
+        k === 'paiement' ? ['jour', 'paiement', 'trésorerie', 'payer', 'facture'] :
+        ['semaine', 'livraison', 'réappro', 'reappro', 'délai', 'delai', 'stock'];
       if (words.some(function (w) { return t.indexOf(w) >= 0; })) r.pushes[k] = (r.pushes[k] || 0) + 1;
     });
   }
