@@ -250,7 +250,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       <div class="row" style="margin-top:16px">
         <button class="btn orange" id="brief-start">Commencer</button>
         <button class="btn ghost" id="brief-back">Retour</button>
-        <span class="muted">Ton rôle : <b id="brief-role">Acheteur·se — Nordica Maison</b></span>
+        <span class="muted">Ton rôle : <b id="brief-role">Acheteur·se</b></span>
       </div>
     </section>
 
@@ -784,7 +784,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       prix: has(/prix|tarif|coût|cout|euro|€/),
       paiement: has(/paiement|payer|jours|trésorerie|tresorerie|facture/),
       livraison: has(/livraison|délai de livraison|delai de livraison|semaines|réappro|reappro/),
-      matiere: has(/acier|matière|matiere|énergie|energie|volume|marge|coût de revient/)
+      matiere: has(/matière|matiere|énergie|energie|volume|marge|coût|cout|livre|change|importation/)
     };
   }
 
@@ -1643,9 +1643,9 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         lines.push('[' + m.who + '] ' + m.text + (m.offer ? '  (offre : ' + S.issues.map(function (is) { return optLabel(is.id, m.offer[is.id]); }).join(' / ') + ')' : ''));
       });
     } else {
-      lines.push('Entraînement — ' + (state.name || 'moi') + ' vs Nadia Berthier');
+      lines.push('Entraînement — ' + (state.name || 'moi') + ' vs ' + S.autreNom);
       state.transcript.forEach(function (m) {
-        lines.push('[' + (m.who === 'student' ? (state.name || 'moi') : 'Nadia') + '] ' + m.text +
+        lines.push('[' + (m.who === 'student' ? (state.name || 'moi') : S.autreNom) + '] ' + m.text +
           (m.offer ? '  (offre : ' + S.issues.map(function (is) { return optLabel(is.id, m.offer[is.id]); }).join(' / ') + ')' : ''));
       });
     }
