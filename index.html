@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nego Lab · Ferrum × Nordica</title>
+<title>Nego Lab</title>
 <meta name="description" content="Simulation de négociation : entraînement contre un bot, puis duel entre étudiants avec le bot comme partenaire.">
 <style>:root{
   --navy:#10204a;--navy2:#1b2f66;--blue:#1f4fd1;--orange:#f26a1b;
@@ -182,7 +182,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 <div id="app">
   <header class="top">
     <span class="mark">NEGO</span>
-    <div class="ttl">Ferrum × Nordica<small id="hdr-sub">Simulation de négociation</small></div>
+    <div class="ttl"><span id="hdr-title">Nego Lab</span><small id="hdr-sub">Simulation de négociation</small></div>
     <div class="spacer"></div>
     <span class="pill" id="hdr-status"><span class="dot" id="hdr-dot"></span><span id="hdr-statustext">hors ligne</span></span>
     <button class="btn small ghost" id="btn-home" style="display:none">Accueil</button>
@@ -201,7 +201,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       <div class="grid g2" style="margin-top:16px">
         <div class="card">
           <h2>1. Entraînement</h2>
-          <p class="muted">Vous négociez seul face à Nadia Berthier, directrice commerciale de Ferrum. Elle a ses priorités, son seuil, et elle ne les affiche pas.</p>
+          <p class="muted" id="train-desc">Vous négociez seul face à l'autre camp. Il a ses priorités, son seuil, et il ne les affiche pas.</p>
           <button class="btn wide" id="go-train">S'entraîner contre le bot</button>
         </div>
         <div class="card">
@@ -222,7 +222,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
           </div>
         </div>
       </div>
-      <footer class="f">Ferrum × Nordica · exercice pédagogique, entreprise et personnes fictives. Aucune donnée nominative n'est demandée : prénom seulement.</footer>
+      <footer class="f">Exercice pédagogique · cas réel documenté et cité, négociateurs reconstitués. Aucune donnée nominative n'est demandée : prénom seulement.</footer>
     </section>
 
     <!-- ================= BRIEF ================= -->
@@ -260,7 +260,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         <div class="chat">
           <header>
             <div class="avatar" id="r1-avatar">NB</div>
-            <div class="who"><b id="r1-who">Nadia Berthier</b><span>Directrice commerciale · Ferrum</span></div>
+            <div class="who"><b id="r1-who">Camille Vasseur</b><span id="r1-sub">Comptes clés · Unilever</span></div>
             <div class="spacer" style="flex:1"></div>
             <span class="tag" id="r1-round">échange 0 / 12</span>
           </header>
@@ -349,8 +349,8 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
           <div style="height:14px"></div>
           <label class="f">Ton rôle</label>
           <select id="inp-side">
-            <option value="buyer">Acheteur·se — Nordica Maison</option>
-            <option value="seller">Vendeur·se — Ferrum</option>
+            <option value="buyer" id="opt-buyer">Acheteur·se</option>
+            <option value="seller" id="opt-seller">Vendeur·se</option>
           </select>
           <div style="height:14px"></div>
           <label class="f" for="inp-class2">Code de classe (donné par l'enseignant)</label>
@@ -482,7 +482,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         <div class="grid g2">
           <div>
             <p><b>0–10 min.</b> Le cadre : trois sujets, un seuil, une grille par camp. Personne ne montre sa grille.</p>
-            <p><b>10–35 min.</b> Entraînement contre le bot, chacun sur son appareil. Objectif : découvrir les priorités de Ferrum et franchir son propre seuil.</p>
+            <p><b>10–35 min.</b> Entraînement contre le bot, chacun sur son appareil. Objectif : découvrir les priorités de l'autre camp et franchir son propre seuil.</p>
             <p><b>35–50 min.</b> Débrief à main levée : qui a signé, à quel prix, qui a dépassé 55 points. Les écarts entre élèves viennent du troc, pas de la chance.</p>
           </div>
           <div>
@@ -1422,6 +1422,11 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
   /* ---------- accueil ---------- */
 
   function init() {
+    document.title = 'Nego Lab · ' + S.titre;
+    $('hdr-title').textContent = S.titre;
+    $('hdr-sub').textContent = S.sousTitre;
+    $('opt-buyer').textContent = 'Acheteur·se — ' + S.monNom;
+    $('opt-seller').textContent = 'Vendeur·se — ' + (S.autreRole.indexOf('Unilever') >= 0 ? 'Unilever' : S.autreRole);
     $('inp-name').value = state.name || '';
     $('inp-class2').value = store.get('classCode', 'esce-cmde-2027');
     $('inp-class').value = store.get('classCode', 'esce-cmde-2027');
@@ -1515,8 +1520,14 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     state.transcript = [];
     state.awaitingFinal = false;
     $('r1-msgs').innerHTML = '';
+    $('r1-who').textContent = S.autreNom;
+    $('r1-sub').textContent = S.autreRole;
+    $('r1-avatar').textContent = S.autreNom.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+    if ($('train-desc')) {
+      $('train-desc').textContent = 'Vous négociez seul face à ' + S.autreNom + '. ' + S.autreRole + '. Il a ses priorités, son seuil, et il ne les affiche pas.';
+    }
     fillSelects('r1', state.myPkg);
-    addMsg('r1', 'bot', S.bot.ouverture, null, 'Nadia Berthier');
+    addMsg('r1', 'bot', S.bot.ouverture, null, S.autreNom);
     state.transcript.push({ who: 'bot', text: S.bot.ouverture });
     renderR1();
     show('v-round1');
@@ -1561,11 +1572,11 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 
     const res = E.botTurn(state.bot, text, offer);
     state.transcript.push({ who: 'bot', text: res.text });
-    const t = typing('r1', 'Nadia écrit…');
+    const t = typing('r1', S.autreNom.split(' ')[0] + ' écrit…');
     const delay = 650 + Math.min(1400, res.text.length * 8);
     setTimeout(function () {
       t.remove();
-      addMsg('r1', 'bot', res.text, res.offer, 'Nadia Berthier');
+      addMsg('r1', 'bot', res.text, res.offer, S.autreNom);
       renderR1();
       if (res.accepted) {
         setTimeout(function () { finishRound1(state.bot.accepted, 'Accord'); }, 400);
