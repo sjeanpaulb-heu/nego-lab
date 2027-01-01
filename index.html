@@ -176,6 +176,41 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 .pills .p i{font-style:normal;font-size:11px;color:var(--grey);font-weight:800}
 .pills .p.cur{background:#fff;border-color:var(--orange)}
 .pills .p.cur i{color:var(--orange)}
+
+/* ---------- table de négociation : cartes ---------- */
+.chat{background:#fff}
+.msgs{
+  background:
+    radial-gradient(120% 80% at 20% 0%, #1b3a63 0%, #10204a 55%, #0a1730 100%);
+  padding:18px 16px 22px;
+  gap:14px;
+}
+.msgs:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px)}
+.chat .msgs{position:relative}
+.msg{max-width:86%;border-radius:12px;box-shadow:0 6px 18px rgba(4,10,25,.28)}
+.msg.bot{background:#fff;border:0;border-left:5px solid var(--orange);padding:14px 16px 15px;border-bottom-left-radius:12px}
+.msg.bot:before{content:"";position:absolute}
+.msg.me{background:linear-gradient(160deg,#f7f9ff,#e8eefc);color:var(--ink);border:1px solid #c9d6f5;
+  border-left:5px solid var(--blue);border-bottom-right-radius:12px}
+.msg.me .who{color:var(--blue);opacity:1}
+.msg.sys{background:rgba(255,255,255,.14);border:1px dashed rgba(255,255,255,.4);color:#e8eefc}
+.msg .who{color:var(--navy);opacity:.75}
+.msg .offer{background:#fff;border-left:4px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.msg.me .offer{background:#fff}
+
+.hand{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.move{flex:0 0 auto;width:150px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;
+  padding:9px 10px 10px;cursor:pointer;transition:transform .08s ease,border-color .12s ease,box-shadow .12s ease}
+.move:hover{border-color:var(--orange);box-shadow:0 6px 16px rgba(16,32,74,.14);transform:translateY(-1px)}
+.move b{display:block;font-size:12.5px;line-height:1.15;margin-bottom:3px;color:var(--navy)}
+.move span{display:block;font-size:11px;line-height:1.3;color:var(--grey)}
+.move .ic{font-size:14px;margin-right:4px}
+.handlbl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin:0 0 4px 2px}
+.tablehead{display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(90deg,#0a1730,#10204a);color:#fff}
+.tablehead .avatar{background:var(--orange);color:#fff}
+.tablehead .who b{color:#fff}
+.tablehead .who span{color:#c9d2f0}
 </style>
 </head>
 <body>
@@ -258,16 +293,18 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     <section class="view" id="v-round1">
       <div class="chatwrap">
         <div class="chat">
-          <header>
-            <div class="avatar" id="r1-avatar">NB</div>
+          <header class="tablehead">
+            <div class="avatar" id="r1-avatar">CV</div>
             <div class="who"><b id="r1-who">Camille Vasseur</b><span id="r1-sub">Comptes clés · Unilever</span></div>
             <div class="spacer" style="flex:1"></div>
             <span class="tag" id="r1-round">échange 0 / 12</span>
           </header>
           <div class="msgs" id="r1-msgs"></div>
           <div class="composer">
+            <p class="handlbl">Tes cartes de négociation</p>
+            <div class="hand" id="r1-hand"></div>
             <div class="offrow">
-              <div><label class="f">Prix</label><select id="r1-prix"></select></div>
+              <div><label class="f">Hausse</label><select id="r1-prix"></select></div>
               <div><label class="f">Paiement</label><select id="r1-paiement"></select></div>
               <div><label class="f">Livraison</label><select id="r1-livraison"></select></div>
               <label class="togg"><input type="checkbox" id="r1-join" checked> joindre l'offre</label>
@@ -375,7 +412,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     <section class="view" id="v-room">
       <div class="chatwrap">
         <div class="chat">
-          <header>
+          <header class="tablehead">
             <div class="avatar" id="rm-avatar">?</div>
             <div class="who"><b id="rm-who">En attente…</b><span id="rm-sub">salle —</span></div>
             <div class="spacer" style="flex:1"></div>
@@ -383,8 +420,10 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
           </header>
           <div class="msgs" id="rm-msgs"></div>
           <div class="composer">
+            <p class="handlbl">Tes cartes de négociation</p>
+            <div class="hand" id="rm-hand"></div>
             <div class="offrow">
-              <div><label class="f">Prix</label><select id="rm-prix"></select></div>
+              <div><label class="f">Hausse</label><select id="rm-prix"></select></div>
               <div><label class="f">Paiement</label><select id="rm-paiement"></select></div>
               <div><label class="f">Livraison</label><select id="rm-livraison"></select></div>
               <label class="togg"><input type="checkbox" id="rm-join" checked> joindre l'offre</label>
@@ -1419,6 +1458,63 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     return div;
   }
 
+
+  /* ---------- cartes de négociation ---------- */
+  const MOVES_TRAIN = [
+    { ic: '🎯', label: 'Ancrer', hint: 'Ouvrir bas : 0 % de hausse',
+      text: "Nous partons de 0 % de hausse : c'est notre position, et elle est tenable pour vous.",
+      offer: { prix: 0 } },
+    { ic: '❓', label: 'Questionner', hint: 'Comprendre ses priorités',
+      text: "Qu'est-ce qui compte le plus pour vous : le prix, la trésorerie ou la disponibilité en rayon ?" },
+    { ic: '🔁', label: 'Échanger', hint: 'Du paiement contre le prix',
+      text: 'Si vous acceptez +2 %, je vous donne 30 jours de paiement et 4 semaines de délai.',
+      offer: { prix: 2, paiement: 30, livraison: 4 } },
+    { ic: '🚪', label: 'Sonder la sortie', hint: 'Tester son autre solution',
+      text: "Sans accord, les marques sortent de nos rayons. Est-ce vraiment là que vous voulez aller ?" },
+    { ic: '🤝', label: 'Concéder', hint: "Bouger d'un cran, sous condition",
+      text: 'Je peux aller à +2 % sur douze mois, si le paiement reste à 45 jours.',
+      offer: { prix: 2, paiement: 45, livraison: 3 } }
+  ];
+
+  const MOVES_DUEL = [
+    { ic: '🔁', label: 'Offrir un échange', hint: 'Donnant-donnant',
+      text: 'Si vous acceptez ma proposition sur le prix, je peux bouger sur le paiement.' },
+    { ic: '❓', label: 'Questionner', hint: 'Trouver son non-négociable',
+      text: "Qu'est-ce qui est non négociable pour vous dans cet accord ?" },
+    { ic: '🧾', label: 'Résumer', hint: 'Poser les deux positions',
+      text: 'Si je résume : vous voulez un effort sur le prix, je veux de la visibilité. On cherche un paquet qui tient pour les deux ?' },
+    { ic: '⛔', label: 'Annoncer ma limite', hint: 'Poser son seuil',
+      text: 'En dessous de ce que je viens de proposer, je ne peux pas signer.' },
+    { ic: '🤝', label: 'Proposer un paquet', hint: 'Avec tes menus',
+      text: 'Je vous propose ce paquet : il tient compte de vos contraintes et des miennes.',
+      useSelects: true }
+  ];
+
+  function renderHand(prefix, moves) {
+    const box = $(prefix + '-hand');
+    if (!box) return;
+    box.innerHTML = moves.map(function (m, i) {
+      return '<button class="move" data-i="' + i + '"><b><span class="ic">' + m.ic + '</span>' + esc(m.label) +
+        '</b><span>' + esc(m.hint) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.move'), function (btn) {
+      btn.addEventListener('click', function () {
+        const m = moves[Number(btn.getAttribute('data-i'))];
+        const input = $(prefix + '-input');
+        input.value = m.text;
+        if (m.offer) {
+          const merged = Object.assign({}, readSelects(prefix), m.offer);
+          fillSelects(prefix, merged);
+          onSelectChange(prefix);
+        }
+        const join = $(prefix + '-join');
+        if (join) join.checked = true;
+        input.focus();
+        toast('Carte jouée : ' + m.label + '. Tu peux modifier le texte avant d\'envoyer.');
+      });
+    });
+  }
+
   /* ---------- accueil ---------- */
 
   function init() {
@@ -1477,6 +1573,8 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     $('t-test').addEventListener('click', testRelay);
     fillSelects('r1', S.statuQuo);
     fillSelects('rm', S.statuQuo);
+    renderHand('r1', MOVES_TRAIN);
+    renderHand('rm', MOVES_DUEL);
   }
 
   function requireName() {
