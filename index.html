@@ -310,11 +310,11 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         </div>
         <div class="card">
           <h2>Les trois sujets</h2>
-          <p class="muted">La hausse de prix, le délai de paiement, le délai de réapprovisionnement. Chaque option te rapporte des points. L'autre camp a sa propre grille, et elle n'est pas la même.</p>
+          <p class="muted">La hausse de prix, le délai de paiement, le délai de réapprovisionnement. Chaque option te rapporte des points et coûte des points à Camille. Elle a sa propre grille : elle gagne des points sur les options qui t'en font perdre. Tu ne peux échanger que si tu sais ce qu'elle veut.</p>
         </div>
         <div class="card">
           <h2>Ton seuil</h2>
-          <p class="muted">En dessous de <b>55 points</b>, ta direction refuse de signer : tu préfères retirer les marques. Signer sous ton seuil compte comme un échec.</p>
+          <p class="muted">En dessous de <b>55 points</b>, tu ne signes pas : tu retires les marques des rayons et tu te réapprovisionnes ailleurs. Un accord sous 55 points compte comme zéro.</p>
         </div>
       </div>
 
@@ -323,12 +323,12 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         <div class="grid g2">
           <div>
             <p><b>1.</b> Lis le brief et ta grille de points.</p>
-            <p><b>2.</b> À chaque tour, joue une carte : elle écrit ta phrase et règle les chiffres. Tu peux la modifier avant d'envoyer.</p>
-            <p><b>3.</b> L'offre part avec ton message, en clair : personne ne se trompe sur les chiffres.</p>
+            <p><b>2.</b> À chaque tour, joue une carte : elle écrit ta phrase et règle les trois chiffres. Tu peux modifier la phrase avant d'envoyer.</p>
+            <p><b>3.</b> Ton offre part avec le message, écrite en clair sous la phrase : les trois chiffres sont visibles par Camille.</p>
           </div>
           <div>
-            <p><b>4.</b> Nadia répond, concède, refuse. Tu as 12 échanges.</p>
-            <p><b>5.</b> Au bout : ton score, celui de l'autre camp, et la valeur que vous avez créée à deux.</p>
+            <p><b>4.</b> Camille répond : elle accepte, elle contre-propose ou elle refuse. Tu as 12 échanges.</p>
+            <p><b>5.</b> À la fin, tu vois ton score, celui de Camille, et le total des deux.</p>
             <p><b>6.</b> Ensuite, le duel : même cas, un camarade en face, et le bot à tes côtés comme partenaire.</p>
             <div class="botrow"><img src="bot.jpg" alt="Bot partenaire"><span>Le bot partenaire : il ne négocie pas à ta place, il lit les offres et te dit quoi demander.</span></div>
           </div>
@@ -383,7 +383,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       <div class="grid g2" style="margin-top:16px">
         <div class="card">
           <h2>1. Entraînement</h2>
-          <p class="muted" id="train-desc">Vous négociez seul face à l'autre camp. Il a ses priorités, son seuil, et il ne les affiche pas.</p>
+          <p class="muted" id="train-desc">Vous négociez seul face à Camille Vasseur, d'Unilever. Elle a sa grille de points et son seuil : elle ne les montre pas.</p>
           <button class="btn wide" id="go-train">S'entraîner contre le bot</button>
         </div>
         <div class="card">
@@ -424,7 +424,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         </div>
         <div class="card">
           <h2>Ta grille de points</h2>
-          <p class="muted" style="margin-top:-4px">Ce que chaque option te rapporte. L'autre camp a sa propre grille, et elle n'est pas la même.</p>
+          <p class="muted" style="margin-top:-4px">Ce que chaque option te rapporte, et ce qu'elle coûte à Camille. Elle a la même grille avec ses propres points : elle veut les options qui t'en font perdre.</p>
           <div id="brief-sheet"></div>
           <div class="seuil"><span>Ton seuil : en dessous, tu ne signes pas</span><b id="brief-threshold">55</b></div>
         </div>
@@ -546,10 +546,10 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
         </div>
         <div class="card">
           <h2>Comment ça marche</h2>
-          <p class="muted">1. Vous entrez le même code. L'un prend l'acheteur, l'autre le vendeur.</p>
-          <p class="muted">2. Vous négociez par écrit. Chaque offre peut être envoyée comme une carte, pour éviter les malentendus sur les chiffres.</p>
-          <p class="muted">3. Le bot lit les échanges et te souffle la suite : ce que tu peux lâcher, ce que tu dois demander.</p>
-          <p class="muted">4. Quand vous êtes d'accord, vous validez tous les deux le même paquet : les deux scores tombent.</p>
+          <p class="muted">1. Vous tapez le même code de salle. L'un choisit acheteur, l'autre vendeur.</p>
+          <p class="muted">2. Vous négociez par écrit. Chaque offre part avec ses trois chiffres écrits sous le message.</p>
+          <p class="muted">3. Le bot lit les offres de l'autre étudiant et te dit quoi demander et ce que tu peux lâcher.</p>
+          <p class="muted">4. Quand vous êtes d'accord, vous validez le même paquet chacun de votre côté. Les deux scores s'affichent.</p>
           <div class="note">En cas de problème de connexion, chaque côté peut continuer contre le bot en mode secours : les consignes restent les mêmes.</div>
         </div>
       </div>
@@ -711,7 +711,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       "Trois sujets sont sur la table : la hausse de prix, le délai de paiement et le délai de réapprovisionnement. Asda, de son côté, annonce avoir déjà trouvé un accord avec Unilever."
     ],
 
-    seuilTexte: "En dessous de 55 points, votre comité commercial refuse : vous préférez retirer les marques et vous réapprovisionner ailleurs. La presse vous présente déjà en défenseur du pouvoir d'achat.",
+    seuilTexte: "En dessous de 55 points, vous ne signez pas : vous retirez les marques des rayons et vous vous réapprovisionnez ailleurs.",
 
     sources: [
       { label: 'BBC News, « Tesco and Unilever end price dispute », 13 octobre 2016', url: 'https://www.bbc.co.uk/news/business-37650234', note: 'Hausse demandée d\'environ 10 %, retrait des produits, Unilever a dû céder du terrain, Asda a négocié de son côté.' },
@@ -1183,7 +1183,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       const myScore = points(scn, side, mine).total;
       out.score = myScore;
       out.titre = 'Ouvre la discussion';
-      out.conseil = 'Ton point de départ te donne ' + myScore + ' points (seuil : ' + seuil + '). Annonce une offre ambitieuse mais crédible, puis pose une question sur leurs contraintes.';
+      out.conseil = 'Ton offre actuelle vaut ' + myScore + ' points. Ton seuil est ' + seuil + '. Annonce une offre haute mais tenable, puis demande à l\'autre camp ce qui compte le plus pour lui.';
       out.offre = Object.assign({}, mine);
       out.phrase = 'Je vous propose ' + fmt(scn, mine) + '. Qu\'est-ce qui est le plus difficile pour vous dans cette proposition ?';
       return out;
@@ -1193,7 +1193,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     if (peerScore >= seuil) {
       out.score = peerScore;
       out.titre = 'Offre acceptable';
-      out.conseil = 'Leur proposition te donne ' + peerScore + ' points, au-dessus de ton seuil de ' + seuil + '. Tu peux signer, ou tenter un dernier geste sur ' + cheapestIssueLabel(scn, side, peer) + '.';
+      out.conseil = 'Leur proposition vaut ' + peerScore + ' points, au-dessus de ton seuil de ' + seuil + ' : tu peux signer. Si tu veux plus, demande un cran sur ' + cheapestIssueLabel(scn, side, peer) + '.';
       out.phrase = 'D\'accord pour ' + fmt(scn, peer) + '. Je signe si on ajoute un geste sur ' + cheapestIssueLabel(scn, side, peer) + '.';
       return out;
     }
@@ -1246,7 +1246,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     }
 
     out.titre = 'Refuse et repars de ta position';
-    out.conseil = 'Même en prenant tout ce qu\'ils offrent et en demandant un cran partout, tu plafonnes à ' + targetScore + ' points, sous ton seuil de ' + seuil + '. Refuse poliment et propose ton propre paquet.';
+    out.conseil = 'Même en prenant tout ce qu\'ils offrent et en demandant un cran partout, tu plafonnes à ' + targetScore + ' points, sous ton seuil de ' + seuil + '. Refuse et propose ton propre paquet.';
     out.offre = Object.assign({}, mine);
     out.phrase = 'Cette proposition ne passe pas de mon côté. Voici ce que je peux signer : ' + fmt(scn, mine) + '.';
     return out;
@@ -2041,7 +2041,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       effText = 'Ce paquet te donne ' + me + ' points, sous ton seuil de ' + S.seuils.buyer + '. Ta direction refuse : ton score retenu est celui de ton alternative (' + batna + ').';
     } else {
       effText = 'Vous avez créé ' + (me + them) + ' points sur les ' + E.jointMax(S) + ' possibles, soit ' + eff +
-        ' % de la valeur maximale. Un partage au milieu (' + offerText(E.middlePackage(S)) + ') n\'aurait créé que ' +
+        ' % du maximum possible. Un partage au milieu (' + offerText(E.middlePackage(S)) + ') aurait créé ' +
         (E.points(S, 'buyer', E.middlePackage(S)).total + E.points(S, 'seller', E.middlePackage(S)).total) + ' points.';
     }
     $('d1-efftext').textContent = effText;
