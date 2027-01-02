@@ -255,6 +255,17 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
   font-size:13.5px;font-weight:700;z-index:8}
 .worldskip{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:7}
 .worldskip .btn{background:rgba(255,255,255,.92)}
+
+/* ---------- portrait de scène ---------- */
+.scene{position:relative;height:230px;overflow:hidden;background:#0a1730;flex:0 0 auto}
+.scene img{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,30,0) 45%,rgba(6,14,30,.72))}
+.sceneplate{position:absolute;left:14px;bottom:12px;z-index:2;display:flex;flex-direction:column;gap:1px;
+  background:rgba(10,20,40,.78);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 11px}
+.sceneplate b{color:#fff;font-size:14px}
+.sceneplate span{color:#c9d2f0;font-size:11.5px;font-weight:600}
+@media(max-width:820px){.scene{height:190px}}
+.msgs{min-height:190px}
 </style>
 </head>
 <body>
@@ -270,8 +281,61 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 
   <main>
 
+
+    <!-- ================= INTRO ================= -->
+    <section class="view on" id="v-intro">
+      <div class="hero">
+        <p class="kick">Tesco × Unilever · octobre 2016 · cas réel</p>
+        <h1>La table de <em>négociation</em></h1>
+        <p>Un fournisseur demande 10 % de hausse, une enseigne refuse, les produits quittent les rayons. Vous négociez le contrat, carte par carte, puis vous affrontez un camarade avec le même bot comme partenaire.</p>
+        <span class="badge">12 échanges · un seuil à ne pas franchir · trois sujets</span>
+      </div>
+
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card">
+          <h2>Le cas</h2>
+          <p class="muted">Après la chute de la livre, Unilever réclame environ 10 % sur ses marques. Tesco retire Marmite et Persil de son site. Le litige se règle en deux jours. Les faits viennent de la BBC, du Guardian et de Reuters.</p>
+          <button class="btn ghost small" id="intro-case">Lire le cas et les sources</button>
+        </div>
+        <div class="card">
+          <h2>Les trois sujets</h2>
+          <p class="muted">La hausse de prix, le délai de paiement, le délai de réapprovisionnement. Chaque option te rapporte des points. L'autre camp a sa propre grille, et elle n'est pas la même.</p>
+        </div>
+        <div class="card">
+          <h2>Ton seuil</h2>
+          <p class="muted">En dessous de <b>55 points</b>, ta direction refuse de signer : tu préfères retirer les marques. Signer sous ton seuil compte comme un échec.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Comment on joue</h2>
+        <div class="grid g2">
+          <div>
+            <p><b>1.</b> Lis le brief et ta grille de points.</p>
+            <p><b>2.</b> À chaque tour, joue une carte : elle écrit ta phrase et règle les chiffres. Tu peux la modifier avant d'envoyer.</p>
+            <p><b>3.</b> L'offre part avec ton message, en clair : personne ne se trompe sur les chiffres.</p>
+          </div>
+          <div>
+            <p><b>4.</b> Nadia répond, concède, refuse. Tu as 12 échanges.</p>
+            <p><b>5.</b> Au bout : ton score, celui de l'autre camp, et la valeur que vous avez créée à deux.</p>
+            <p><b>6.</b> Ensuite, le duel : même cas, un camarade en face, le bot à tes côtés.</p>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <p class="handlbl">Tes cinq cartes</p>
+        <div id="intro-hand" class="hand" style="overflow:visible;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn orange" id="intro-start">Commencer l'entraînement</button>
+        <button class="btn ghost" id="intro-duel">Duel à deux</button>
+        <button class="btn ghost small" id="intro-teacher">Enseignant</button>
+      </div>
+      <footer class="f">Cas réel documenté et cité · négociateurs reconstitués · prénom seulement, aucune donnée nominative</footer>
+    </section>
+
     <!-- ================= LE PARVIS ================= -->
-    <section class="view on" id="v-world">
+    <section class="view" id="v-world">
       <div class="worldwrap">
         <div class="world" id="world"></div>
         <div class="worldtop">
@@ -364,6 +428,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     <section class="view" id="v-round1">
       <div class="chatwrap">
         <div class="chat">
+          <div class="scene"><img id="r1-scene" src="camille.jpg" alt=""><div class="sceneplate"><b id="r1-scene-name">Camille Vasseur</b><span id="r1-scene-role">Comptes clés · Unilever</span></div></div>
           <header class="tablehead">
             <div class="avatar" id="r1-avatar">CV</div>
             <div class="who"><b id="r1-who">Camille Vasseur</b><span id="r1-sub">Comptes clés · Unilever</span></div>
@@ -483,6 +548,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     <section class="view" id="v-room">
       <div class="chatwrap">
         <div class="chat">
+          <div class="scene"><img id="r1-scene" src="camille.jpg" alt=""><div class="sceneplate"><b id="r1-scene-name">Camille Vasseur</b><span id="r1-scene-role">Comptes clés · Unilever</span></div></div>
           <header class="tablehead">
             <div class="avatar" id="rm-avatar">?</div>
             <div class="who"><b id="rm-who">En attente…</b><span id="rm-sub">salle —</span></div>
@@ -1566,9 +1632,9 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
 
   function show(id) {
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === id); });
-    $('btn-home').style.display = (id === 'v-home' || id === 'v-world') ? 'none' : 'inline-flex';
+    $('btn-home').style.display = (id === 'v-home' || id === 'v-world' || id === 'v-intro') ? 'none' : 'inline-flex';
     const bw = $('btn-world');
-    if (bw) bw.style.display = (id === 'v-world' || id === 'v-home') ? 'none' : 'inline-flex';
+    if (bw) bw.style.display = 'none';
     if (id === 'v-world' && window.NegoWorld && window.NegoWorld.leave) window.NegoWorld.leave();
     window.scrollTo(0, 0);
   }
@@ -1714,6 +1780,15 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
       useSelects: true }
   ];
 
+  function renderHandStatic(boxId, moves) {
+    const box = $(boxId);
+    if (!box) return;
+    box.innerHTML = moves.map(function (m) {
+      return '<div class="move" style="cursor:default"><b><span class="ic">' + m.ic + '</span>' + esc(m.label) +
+        '</b><span>' + esc(m.hint) + '</span></div>';
+    }).join('');
+  }
+
   function renderHand(prefix, moves) {
     const box = $(prefix + '-hand');
     if (!box) return;
@@ -1762,13 +1837,11 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     if ($('skip-duel')) $('skip-duel').addEventListener('click', function () { show('v-roomsetup'); });
     if ($('skip-brief')) $('skip-brief').addEventListener('click', function () { openBrief('dossier'); });
     if ($('skip-teacher')) $('skip-teacher').addEventListener('click', function () { show('v-teacher'); });
-    if (window.NegoWorld) {
-      window.NegoWorld.build(function (kind) {
-        if (kind === 'train') openBrief('train');
-        else if (kind === 'brief') openBrief('dossier');
-        else if (kind === 'roomsetup') show('v-roomsetup');
-      });
-    }
+    if ($('intro-start')) $('intro-start').addEventListener('click', function () { openBrief('train'); });
+    if ($('intro-duel')) $('intro-duel').addEventListener('click', function () { show('v-roomsetup'); });
+    if ($('intro-case')) $('intro-case').addEventListener('click', function () { openBrief('dossier'); });
+    if ($('intro-teacher')) $('intro-teacher').addEventListener('click', function () { show('v-teacher'); });
+    renderHandStatic('intro-hand', MOVES_TRAIN);
     $('btn-home').addEventListener('click', function () { show('v-home'); });
     $('brief-back').addEventListener('click', function () { show('v-home'); });
     $('brief-start').addEventListener('click', function () {
@@ -1857,6 +1930,8 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     state.awaitingFinal = false;
     $('r1-msgs').innerHTML = '';
     $('r1-who').textContent = S.autreNom;
+    if ($('r1-scene-name')) $('r1-scene-name').textContent = S.autreNom;
+    if ($('r1-scene-role')) $('r1-scene-role').textContent = S.autreRole;
     $('r1-sub').textContent = S.autreRole;
     $('r1-avatar').textContent = S.autreNom.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
     if ($('train-desc')) {
