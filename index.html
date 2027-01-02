@@ -1860,8 +1860,8 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     if ($('intro-case')) $('intro-case').addEventListener('click', function () { openBrief('dossier'); });
     if ($('intro-teacher')) $('intro-teacher').addEventListener('click', function () { show('v-teacher'); });
     renderHandStatic('intro-hand', MOVES_TRAIN);
-    $('btn-home').addEventListener('click', function () { show('v-home'); });
-    $('brief-back').addEventListener('click', function () { show('v-home'); });
+    $('btn-home').addEventListener('click', function () { show('v-intro'); });
+    $('brief-back').addEventListener('click', function () { show('v-intro'); });
     $('brief-start').addEventListener('click', function () {
       if (state.mode === 'train') startTraining(); else show('v-roomsetup');
     });
@@ -1878,7 +1878,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     $('d1-again').addEventListener('click', startTraining);
     $('d1-duel').addEventListener('click', function () { show('v-roomsetup'); });
     $('d1-dl').addEventListener('click', downloadTranscript);
-    $('room-back').addEventListener('click', function () { show('v-home'); });
+    $('room-back').addEventListener('click', function () { show('v-intro'); });
     $('room-enter').addEventListener('click', enterRoom);
     $('rm-send').addEventListener('click', rmSend);
     $('rm-input').addEventListener('keydown', function (e) {
@@ -1895,7 +1895,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     $('rm-leave').addEventListener('click', leaveRoom);
     $('d2-again').addEventListener('click', function () { show('v-roomsetup'); });
     $('d2-dl').addEventListener('click', downloadTranscript);
-    $('d2-home').addEventListener('click', function () { show('v-home'); });
+    $('d2-home').addEventListener('click', function () { show('v-intro'); });
     $('t-start').addEventListener('click', startTeacher);
     $('t-test').addEventListener('click', testRelay);
     fillSelects('r1', S.statuQuo);
@@ -2335,7 +2335,7 @@ footer.f{color:#8f9ab5;font-size:11.5px;padding:14px 4px 26px;text-align:center}
     }
     state.room = null;
     setStatus('', 'hors ligne');
-    show('v-home');
+    show('v-intro');
   }
 
   /* ---------- enseignant ---------- */
